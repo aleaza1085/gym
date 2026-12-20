@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://lsuohwluouwdtjzrbxlo.supabase.co; frame-src https://open.spotify.com https://w.soundcloud.com https://widget.deezer.com https://embed.music.apple.com; media-src blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://lsuohwluouwdtjzrbxlo.supabase.co; frame-src https://open.spotify.com https://w.soundcloud.com https://widget.deezer.com https://embed.music.apple.com; media-src 'self' blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#06070a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Mi Rutina">
@@ -10,9 +10,12 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-latin-400-normal.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-condensed-latin-800-normal.woff2">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="alefit/alefit.css">
+<link rel="preload" as="image" type="image/webp" href="alefit/arte/heroe.webp">
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="chrm" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="#d3d6dc"/><stop offset=".52" stop-color="#7e8590"/><stop offset=".68" stop-color="#f1f2f5"/><stop offset="1" stop-color="#a4aab4"/></linearGradient><linearGradient id="chrb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d9dce2"/><stop offset=".5" stop-color="#8c929d"/><stop offset=".65" stop-color="#f2f3f6"/><stop offset="1" stop-color="#9aa0ab"/></linearGradient></defs></svg>
 <div class="aur" aria-hidden="true"></div>
+<div class="afbg" aria-hidden="true"></div>
 <div class="spl" id="spl" aria-hidden="true"><div class="spl-in"><div class="spl-plate"><svg class="rn" viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" pathLength="1"/></svg><svg class="db" viewBox="0 0 24 24"><path pathLength="1" d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg></div><h1>Mi rutina</h1><i class="spl-sig"></i></div></div>
 <div class="ind" id="ind" data-s="saving" data-a="sync" role="status">Cargando…</div>
 <button class="chip" id="chip" type="button" data-a="chip" hidden aria-label="Ir al ejercicio actual"></button>
@@ -37,4 +40,4 @@
 <div class="sh2" id="msheet" hidden><section class="pn" id="msB" role="dialog" aria-modal="true" aria-label="Música"></section></div>
 <div class="sh2" id="dlg" hidden><section class="pn" role="dialog" aria-modal="true" id="dlgB"></section></div>
 <div class="flash" id="flash" role="alert" hidden><h2>Descanso terminado</h2><p id="flashSub">A la siguiente serie.</p><button type="button" data-a="flash-x">Listo</button></div>
-<script src="app.js" defer></script><script src="fx.js" defer></script></body></html>
+<script src="app.js" defer></script><script src="fx.js" defer></script><script src="alefit/alefit.js" defer></script></body></html>

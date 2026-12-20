@@ -1,0 +1,146 @@
+/* ==========================================================================
+   AleFit · ambientación de Mi Rutina
+   Gimnasio gótico, cálido y oscuro: vidrieras naranjas, velas y filo dorado.
+   La pieza que se recuerda es el ventanal: cada demostración se ve a través
+   de un arco, como las ventanas del gimnasio de AleFit.
+   Solo añade capas encima del diseño original: no quita nada.
+   ========================================================================== */
+:root{--af-negro:#0d0806;--af-brasa:#ff8a2a;--af-oro:#f4b83c;--af-oro2:#ae6a18;--af-papel:#f2e3cf;--af-gris:#b59d84;--af-luz:rgba(255,138,42,.34);--af-arco:50% 50% 18px 18px/30% 30% 18px 18px}
+
+/* ---------- fondo: el gimnasio de AleFit ---------- */
+body{background:radial-gradient(130% 60% at 50% -10%,#2a1408 0%,#0d0705 55%,#060403 100%) fixed,var(--ink)}
+.afbg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.afbg::before{content:"";position:absolute;inset:-2% -6%;background:url(arte/gym.webp) 50% 0/cover no-repeat;opacity:.55;filter:saturate(1.2) brightness(.9);transform:translateZ(0)}
+.afbg::after{content:"";position:absolute;inset:0;background:radial-gradient(95% 60% at 50% 14%,transparent 0,rgba(8,4,3,.42) 60%,rgba(6,4,3,.9) 100%),linear-gradient(180deg,rgba(6,4,3,.05) 0%,rgba(6,4,3,.45) 52%,rgba(6,4,3,.96) 92%)}
+@media (min-width:700px){.afbg::before{inset:0;background-size:cover;background-position:50% 20%;opacity:.42}}
+html.af-abierto,html.af-abierto body{overflow:hidden}
+
+@keyframes afsube{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+
+/* ---------- inicio: la puerta a la técnica ---------- */
+.afban{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:end;gap:4px;margin:0 0 14px;padding:18px 6px 0 18px;overflow:hidden;border-radius:22px;color:var(--af-papel);background:radial-gradient(70% 110% at 90% 0%,rgba(255,138,42,.5),transparent 64%),linear-gradient(165deg,#2e1b10 0%,#160c07 56%,#0b0604 100%);border:1px solid rgba(244,184,60,.45);box-shadow:inset 0 1px 0 rgba(255,220,160,.28),0 0 40px -16px var(--af-luz),0 18px 34px -16px rgba(0,0,0,.9)}
+.afban::before{content:"";position:absolute;inset:0;background:url(arte/gym.webp) 50% 16%/cover no-repeat;opacity:.24;mix-blend-mode:screen;pointer-events:none}
+.afbt{position:relative;display:grid;gap:8px;justify-items:start;padding-bottom:18px;min-width:0}
+.afban h2{margin:0;font:900 clamp(30px,9vw,38px)/.92 var(--fd);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;background:linear-gradient(180deg,#fff 0%,#ffe6b3 38%,var(--af-oro) 72%,var(--af-oro2) 112%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,138,42,.35))}
+.afban p{margin:0;max-width:30ch;font-size:14px;line-height:1.4;color:#e9d6c2}
+.afgo{margin-top:4px;min-height:44px;padding:0 18px;border:0;border-radius:999px;font:800 16px/1 var(--fn);letter-spacing:.02em;color:#1d0f05;background:linear-gradient(180deg,#ffe0a0 0%,var(--af-oro) 52%,#d98a22 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 18px -6px rgba(255,138,42,.7);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s ease}
+.afgo:active{transform:scale(.97)}
+.afban img{position:relative;display:block;width:104px;height:auto;align-self:end;filter:drop-shadow(0 0 18px var(--af-luz)) drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+
+/* ---------- cabecera de cada día: el apartado hecho en Blender ---------- */
+.v[data-day=pecho] .sub .mus,.v[data-day=pierna] .sub .mus,.v[data-day=espalda] .sub .mus{width:min(58%,240px);aspect-ratio:auto;height:calc(100% - 14px);right:2px;bottom:0;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);background:50% 100%/contain no-repeat;filter:drop-shadow(0 0 22px var(--af-luz)) drop-shadow(0 10px 12px rgba(0,0,0,.6));animation:afsube .55s .05s cubic-bezier(.3,1.3,.5,1) both}
+.v[data-day=pecho] .sub .mus svg,.v[data-day=pierna] .sub .mus svg,.v[data-day=espalda] .sub .mus svg{display:none}
+.v[data-day=pecho] .sub .mus{background-image:url(arte/pecho.webp)}
+.v[data-day=pierna] .sub .mus{background-image:url(arte/pierna.webp)}
+.v[data-day=espalda] .sub .mus{background-image:url(arte/espalda.webp)}
+.v[data-day] .sub .mus.afvivo{background-image:none}
+.afmv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .3s}
+.afvivo .afmv{opacity:1}
+.v[data-day=pecho] .sub,.v[data-day=pierna] .sub,.v[data-day=espalda] .sub{background:radial-gradient(70% 70% at 84% 30%,rgba(255,138,42,.30),transparent 64%),radial-gradient(90% 80% at 88% 8%,color-mix(in srgb,var(--dk) 34%,transparent),transparent 62%),linear-gradient(155deg,#3a2a22 0%,#17100c 46%,#0a0605 100%)!important;border-color:rgba(244,184,60,.32)!important}
+.v[data-day] .sub-n{z-index:2}
+
+/* ---------- filo dorado de AleFit ---------- */
+.c{border-color:color-mix(in srgb,#2d323c 70%,var(--af-oro) 30%)}
+.tb{box-shadow:0 -1px 0 rgba(244,184,60,.18),0 -18px 40px -20px rgba(255,138,42,.25)}
+
+/* ---------- la demostración: un ventanal ---------- */
+.afch{display:inline-block;margin-left:6px;padding:3px 9px;border-radius:999px;font:700 12px/1.1 var(--fn);font-style:normal;color:#1d0f05;background:linear-gradient(180deg,#ffe0a0,var(--af-oro));vertical-align:2px}
+.afd{margin:0;display:grid;gap:10px;justify-items:center;--w:340px}
+.afd.af-g{--w:380px;margin:4px 0 16px}
+.afv{position:relative;width:100%;max-width:var(--w);aspect-ratio:4/5;border-radius:var(--af-arco);overflow:hidden;background:#140a06;box-shadow:0 0 0 1px rgba(244,184,60,.55),0 0 0 5px #120a06,0 0 0 6px rgba(244,184,60,.28),0 0 46px -12px var(--af-luz),0 18px 30px -16px rgba(0,0,0,.95);isolation:isolate}
+.afv video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
+.afv::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,214,150,.18),inset 0 26px 40px -20px rgba(255,170,90,.28);background:linear-gradient(180deg,transparent 70%,rgba(8,4,2,.55) 100%)}
+.aftag{position:absolute;z-index:2;left:12px;bottom:20px;display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:999px;font:700 13px/1 var(--fn);color:var(--af-papel);background:rgba(14,7,3,.72);border:1px solid rgba(244,184,60,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.aftag i{width:22px;height:22px;border-radius:50%;background:url(arte/cara.webp) 50% 8%/150% auto no-repeat #2a160c;box-shadow:0 0 0 1px rgba(244,184,60,.6)}
+.afbig{position:absolute;z-index:2;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;display:grid;place-items:center;border:0;border-radius:50%;color:#1d0f05;background:radial-gradient(circle at 35% 30%,#ffe6b0,var(--af-oro) 55%,#c9781c);box-shadow:0 0 0 6px rgba(244,184,60,.22),0 0 40px rgba(255,138,42,.6);cursor:pointer;transition:opacity .2s,transform .2s}
+.afbig svg{width:30px;height:30px;fill:currentColor;margin-left:4px}
+.afd.on .afbig{opacity:0;transform:scale(.8);pointer-events:none}
+.affs{position:absolute;z-index:2;right:10px;bottom:15px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(244,184,60,.42);background:rgba(14,7,3,.72);color:var(--af-papel);cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent}
+.affs svg{width:20px;height:20px}
+.affs:active{transform:scale(.94)}
+.afbar{position:absolute;z-index:2;left:18px;right:18px;bottom:7px;height:3px;border-radius:3px;background:rgba(255,230,190,.18);overflow:hidden}
+.afbar i{display:block;height:100%;background:linear-gradient(90deg,var(--af-oro2),var(--af-oro) 60%,#fff3d6);transform-origin:0 50%;transform:scaleX(0)}
+.afctl{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%;max-width:var(--w)}
+.afb,.afseg button,.afx{display:grid;place-items:center;min-width:44px;height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(244,184,60,.42);background:#170d08;color:var(--af-papel);font:700 15px/1 var(--fn);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .12s}
+.afb svg,.afx svg{width:20px;height:20px;fill:currentColor}
+.afx svg{fill:none}
+.afb:active,.afseg button:active,.afx:active{transform:scale(.94)}
+.afb[data-af=pp]{color:#1d0f05;background:linear-gradient(180deg,#ffe0a0,var(--af-oro) 60%,#d98a22);border-color:transparent}
+.afs[aria-pressed=true]{color:#1d0f05;background:var(--af-oro)}
+.afseg{display:inline-flex;padding:3px;gap:2px;border-radius:999px;background:#170d08;border:1px solid rgba(244,184,60,.42)}
+.afseg button{height:38px;min-width:0;padding:0 12px;border:0;background:transparent;font-size:14px;color:var(--af-gris)}
+.afseg button[aria-pressed=true]{color:#1d0f05;background:linear-gradient(180deg,#ffe0a0,var(--af-oro))}
+.afsolo{padding:0 14px;height:44px;align-items:center;font:600 14px/1 var(--fn);color:var(--af-gris)}
+.afd figcaption{display:grid;gap:3px;width:100%;max-width:var(--w);text-align:center}
+.afd figcaption b{font:900 22px/1 var(--fd);text-transform:uppercase;color:#ffd890;margin:0}
+.afd figcaption span{font-size:13px;line-height:1.35;color:var(--mut)}
+:is(.afb,.affs,.afseg button,.afx,.afgo,.afbig,.aflt,.aflc a):focus-visible{outline:2px solid var(--af-oro);outline-offset:3px}
+
+/* ---------- capas: visor en grande y biblioteca ---------- */
+.afov{position:fixed;inset:0;z-index:300;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:rgba(6,3,2,0);transition:background .22s ease;overscroll-behavior:contain}
+.afov.in{background:rgba(6,3,2,.86)}
+.afvw.in{background:radial-gradient(80% 60% at 50% 35%,rgba(60,26,10,.92),rgba(6,3,2,.97) 70%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.afov>*{opacity:0;transform:translateY(16px);transition:opacity .22s ease,transform .26s cubic-bezier(.2,.9,.3,1)}
+.afov.in>*{opacity:1;transform:none}
+.afx{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));right:12px;padding:0;width:44px}
+.afvw{place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.afvwp{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.afd.af-vw{--w:min(92vw,calc((100dvh - 210px)*.8),560px)}
+.afl{place-items:stretch}
+.aflp{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;min-height:0;max-width:760px;margin:0 auto;height:100%;background:linear-gradient(180deg,#1b0f09 0%,#0d0806 30%);border-inline:1px solid rgba(244,184,60,.18)}
+.aflh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:max(18px,env(safe-area-inset-top)) 16px 10px 18px}
+.aflh h2{margin:0;font:900 clamp(36px,11vw,52px)/.9 var(--fd);text-transform:uppercase;background:linear-gradient(180deg,#fff 0%,#ffe6b3 40%,var(--af-oro) 76%,var(--af-oro2) 116%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aflh p{margin:6px 0 0;font-size:14px;color:var(--af-gris)}
+.aflh .afx{position:static;flex:none}
+.afls{display:flex;align-items:center;gap:10px;margin:4px 16px 10px;padding:0 14px;height:48px;border-radius:14px;background:#170d08;border:1px solid rgba(244,184,60,.3);color:var(--af-gris)}
+.afls svg{width:20px;height:20px;flex:none}
+.afls input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--af-papel);font:500 16px var(--fb);outline:none}
+.afls:focus-within{border-color:var(--af-oro)}
+.aflc{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none;flex:none}
+.aflc::-webkit-scrollbar{display:none}
+.aflc a{flex:none;padding:9px 14px;border-radius:999px;font:700 14px/1 var(--fn);color:var(--af-papel);text-decoration:none;background:#170d08;border:1px solid rgba(244,184,60,.3)}
+.aflb{flex:1;overflow-y:auto;padding:4px 16px max(28px,env(safe-area-inset-bottom));overscroll-behavior:contain;scroll-padding-top:8px}
+.aflg{padding-top:10px}
+.aflg h3{display:flex;align-items:baseline;gap:8px;margin:6px 2px 12px;font:900 28px/1 var(--fd);text-transform:uppercase;color:#ffd890}
+.aflg h3 span{font:600 14px var(--fn);color:var(--af-gris)}
+.aflr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
+.aflt{display:grid;gap:8px;padding:0;border:0;background:none;color:var(--af-papel);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.aflt[hidden],.aflg[hidden]{display:none}
+.afli{display:block;aspect-ratio:4/5;border-radius:var(--af-arco);overflow:hidden;background:#140a06;box-shadow:0 0 0 1px rgba(244,184,60,.45),0 10px 22px -14px rgba(0,0,0,.9);transition:box-shadow .2s,transform .2s}
+.afli img{display:block;width:100%;height:100%;object-fit:cover}
+.aflt:active .afli{transform:scale(.97)}
+@media (hover:hover){.aflt:hover .afli{box-shadow:0 0 0 1px var(--af-oro),0 0 28px -8px var(--af-luz)}}
+.afln{font:700 16px/1.15 var(--fn)}
+.aflv{margin-top:-4px;font-size:12.5px;color:var(--af-gris)}
+.afl0{padding:24px 4px;color:var(--af-gris)}
+
+/* ---------- catálogo de Crear mi rutina: sello de AleFit ---------- */
+.mkth{position:relative}
+.afmk{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1.5px solid var(--af-oro);background:#1a0d05;box-shadow:0 0 8px -1px var(--af-luz)}
+
+@media (prefers-reduced-motion:reduce){.afban,.v[data-day] .sub .mus{animation:none}.afov,.afov>*,.afbig,.afmv{transition:none}}
+
+/* ---------- AleFit 2D agarrado a los cartelitos del inicio ----------
+   Una franja propia encima de cada tarjeta; el dibujo baja un poco para que
+   los dedos queden por delante del borde de la tarjeta. */
+.af2d{position:relative;z-index:4;height:var(--h);pointer-events:none;--h:80px;--ih:100px;--b:-15px;--x:22px}
+.af2d img{position:absolute;bottom:var(--b);height:var(--ih);width:auto;max-width:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,138,42,.18));transform-origin:50% 100%}
+.af2d.der img{right:var(--x)}
+.af2d.izq img{left:var(--x)}
+.af2d-sentadilla{--h:104px;--ih:110px;--b:-4px;--x:34px}
+.af2d-escribe{--h:96px;--ih:150px;--b:-54px;--x:16px}
+.af2d-pulgar.izq img{left:auto;right:38%}
+/* se asoma una sola vez, al llegar a la tarjeta */
+.af2d img{opacity:0;transform:translateY(18px)}
+.af2d.in img{opacity:1;transform:none;transition:opacity .35s ease,transform .5s cubic-bezier(.25,1.4,.5,1)}
+@media (prefers-reduced-motion:reduce){.af2d img{opacity:1;transform:none;transition:none}}
+
+/* ---------- logo de AleFit ---------- */
+.aflogo{position:fixed;z-index:41;top:max(6px,env(safe-area-inset-top));left:max(10px,calc((100vw - var(--col,508px))/2 + 10px));width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 0 10px rgba(255,138,42,.45)) drop-shadow(0 3px 4px rgba(0,0,0,.6));transition:transform .15s ease}
+.aflogo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.aflogo:active{transform:scale(.93)}
+.aflogo:focus-visible{outline:2px solid var(--af-oro);outline-offset:3px}
+html.af-abierto .aflogo{visibility:hidden}
+.aflh{align-items:center}
+.aflhl{flex:none;width:56px;height:56px;border-radius:50%;filter:drop-shadow(0 0 12px rgba(255,138,42,.4))}
+.aflh>div{flex:1;min-width:0}

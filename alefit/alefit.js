@@ -1,0 +1,186 @@
+/* AleFit en Mi Rutina: demostraciones animadas de cada ejercicio y ambientación.
+   Se carga después de app.js y no cambia nada de la app: solo añade a AleFit donde ya se explica cada ejercicio. */
+(function(){'use strict';
+if(window.top!==window.self)return;
+var D='alefit/ej/';
+var N={ /* nombre del ejercicio (sin tildes, en minúsculas) -> demostración */
+'press inclinado':'inclinado_barra','press plano':'banca','press inclinado con mancuernas':'inclinado_mancuernas','press plano con mancuernas':'plano_mancuernas','peck deck':'aperturas','cruce de poleas':'cruce_poleas','aperturas con mancuernas':'aperturas_mancuernas',
+'remo t':'remo_t','jalon al pecho':'jalon','jalon agarre neutro':'jalon_neutro','remo':'remo_maquina','remo con mancuerna':'remo_mancuerna','remo en polea baja':'remo_polea','dominadas':'dominadas','pullover en polea':'pullover_polea',
+'elevaciones laterales':'lateral','press militar con barra':'press_militar','press de hombro con mancuernas':'press_mancuernas','pajaros (deltoide posterior)':'posteriores','posterior':'posteriores','face pull':'face_pull',
+'curl de biceps':'curl_barra','curl predicador':'curl_predicador','curl martillo':'curl_martillo','curl inclinado':'curl_inclinado','curl en polea':'curl_polea',
+'extension de triceps':'triceps_cuerda','triceps':'triceps_cuerda','jm press':'jm_press','press frances':'press_frances','triceps en polea':'triceps_barra','fondos':'fondos','fondos en banco':'fondos_banco',
+'patron de sentadilla':'sentadilla','prensa de piernas':'prensa','extension de cuadriceps':'ext_cuadriceps','sentadilla bulgara':'bulgara','sentadilla hack':'hack_squat','zancadas':'zancadas',
+'maquina de femoral':'curl_femoral','peso muerto rumano':'peso_muerto','curl femoral sentado':'curl_femoral',
+'hip thrust en maquina':'hip_thrust','abductores':'abductores','patada de gluteo en polea':'patada_polea','puente de gluteo':'puente',
+'maquina de triceps sural':'gemelos','pantorrilla sentado':'gemelos_sentado',
+'crunch abdominal':'abdomen','elevacion de pierna':'elev_piernas','crunch en polea':'crunch_polea','plancha':'plancha'};
+/* ejercicios que la persona escribe a mano: se reconocen por palabras clave */
+var R=[[/aductor/,'aductores'],[/abductor/,'abductores'],[/bulgara/,'bulgara'],[/hack/,'hack_squat'],[/prensa|leg press/,'prensa'],[/zancada|lunge|desplante/,'zancadas'],[/sentadilla|squat/,'sentadilla'],[/cuadriceps/,'ext_cuadriceps'],
+[/femoral|leg curl|isquio/,'curl_femoral'],[/peso muerto|rdl|deadlift/,'peso_muerto'],[/hip thrust/,'hip_thrust'],[/puente/,'puente'],[/patada/,'patada_polea'],[/gluteo/,'gluteo'],
+[/(gemelo|pantorrilla|soleo|sural).*sentad|sentad.*(gemelo|pantorrilla|soleo)/,'gemelos_sentado'],[/gemelo|pantorrilla|sural|soleo|calf/,'gemelos'],
+[/crunch.*polea|polea.*crunch/,'crunch_polea'],[/plancha|plank/,'plancha'],[/elevacion.*pierna|leg raise/,'elev_piernas'],[/crunch|abdom/,'abdomen'],
+[/dominada|pull ?up|chin ?up/,'dominadas'],[/jalon.*neutr|neutr.*jalon/,'jalon_neutro'],[/jalon|pulldown|pull down/,'jalon'],[/pullover/,'pullover_polea'],[/face ?pull/,'face_pull'],
+[/remo.*mancuerna/,'remo_mancuerna'],[/remo.*apoyad/,'remo_t_apoyado'],[/remo (en )?t\b|remo-t|t-bar/,'remo_t'],[/remo.*polea|polea.*remo|remo sentado|gironda/,'remo_polea'],[/remo.*barra|pendlay/,'remo_barra'],[/remo|row/,'remo_maquina'],
+[/fondos.*banco|banco.*fondos/,'fondos_banco'],[/fondos|dips?\b/,'fondos'],[/\bjm\b/,'jm_press'],[/frances|skull/,'press_frances'],[/triceps.*cuerda|cuerda/,'triceps_cuerda'],[/triceps.*(barra|polea)|pushdown/,'triceps_barra'],[/tricep|extension de codo/,'triceps_cuerda'],
+[/martillo|hammer/,'curl_martillo'],[/curl.*inclinad/,'curl_inclinado'],[/predicador|scott/,'curl_predicador'],[/curl.*polea|polea.*curl/,'curl_polea'],[/curl.*mancuerna/,'curl_mancuernas'],[/curl|bicep/,'curl_barra'],
+[/peck|contractor|mariposa|pec deck/,'aperturas'],[/cruce|crossover/,'cruce_poleas'],[/apertura|fly/,'aperturas_mancuernas'],
+[/inclinad.*maquina|maquina.*inclinad/,'inclinado_maquina'],[/inclinad.*mancuerna|mancuerna.*inclinad/,'inclinado_mancuernas'],[/inclinad/,'inclinado_barra'],
+[/plano.*mancuerna|mancuerna.*plano/,'plano_mancuernas'],[/(press|empuje).*maquina|maquina.*(pecho|press)/,'press_pecho'],[/banca|press plano|bench|press de pecho/,'banca'],
+[/militar|overhead/,'press_militar'],[/press.*hombro|hombro.*press|arnold/,'press_mancuernas'],[/lateral/,'lateral'],[/pajaro|posterior|reverse fly/,'posteriores']];
+var T={inclinado_barra:'Press inclinado con barra',banca:'Press de banca',inclinado_mancuernas:'Press inclinado con mancuernas',plano_mancuernas:'Press plano con mancuernas',aperturas:'Peck deck',cruce_poleas:'Cruce de poleas',aperturas_mancuernas:'Aperturas con mancuernas',
+remo_t:'Remo en T',jalon:'Jalón al pecho',jalon_neutro:'Jalón agarre neutro',remo_maquina:'Remo en máquina',remo_mancuerna:'Remo con mancuerna',remo_polea:'Remo en polea baja',dominadas:'Dominadas',pullover_polea:'Pullover en polea',
+lateral:'Elevaciones laterales',press_militar:'Press militar',press_mancuernas:'Press de hombro con mancuernas',posteriores:'Pájaros en peck deck',face_pull:'Face pull',
+curl_barra:'Curl con barra',curl_predicador:'Curl predicador',curl_martillo:'Curl martillo',curl_inclinado:'Curl inclinado',curl_polea:'Curl en polea',curl_mancuernas:'Curl con mancuernas',
+triceps_cuerda:'Tríceps con cuerda',jm_press:'JM press',press_frances:'Press francés',triceps_barra:'Tríceps en polea',fondos:'Fondos',fondos_banco:'Fondos en banco',
+sentadilla:'Sentadilla',prensa:'Prensa de piernas',ext_cuadriceps:'Extensión de cuádriceps',bulgara:'Sentadilla búlgara',hack_squat:'Sentadilla hack',zancadas:'Zancadas',
+curl_femoral:'Curl femoral sentado',peso_muerto:'Peso muerto rumano',hip_thrust:'Hip thrust',abductores:'Abductores',aductores:'Aductores',patada_polea:'Patada de glúteo en polea',puente:'Puente de glúteo',gluteo:'Máquina de glúteo',
+gemelos:'Gemelos de pie',gemelos_sentado:'Gemelos sentado',abdomen:'Crunch en máquina',elev_piernas:'Elevación de piernas',crunch_polea:'Crunch en polea',plancha:'Plancha',
+remo_barra:'Remo con barra',remo_t_apoyado:'Remo en T con pecho apoyado',inclinado_maquina:'Press inclinado en máquina',press_pecho:'Press de pecho en máquina'};
+function nrm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+function ejDe(nombre){var q=nrm(nombre),i;if(!q)return'';if(N[q])return N[q];for(i=0;i<R.length;i++)if(R[i][0].test(q))return R[i][1];return''}
+T.gemelos_hack='Gemelos en hack';
+/* ejercicios sin segundo ángulo: la máquina o la pared tapan a AleFit */
+var SIN_B={gluteo:1,crunch_polea:1,patada_polea:1,plancha:1,puente:1,prensa:1};
+var GR=[['Pecho','banca inclinado_barra plano_mancuernas inclinado_mancuernas press_pecho inclinado_maquina aperturas aperturas_mancuernas cruce_poleas fondos'],
+['Espalda','jalon jalon_neutro dominadas remo_barra remo_t remo_t_apoyado remo_maquina remo_polea remo_mancuerna pullover_polea peso_muerto'],
+['Hombro','press_militar press_mancuernas lateral posteriores face_pull'],
+['Bíceps','curl_barra curl_mancuernas curl_martillo curl_inclinado curl_predicador curl_polea'],
+['Tríceps','triceps_cuerda triceps_barra press_frances jm_press fondos_banco'],
+['Pierna','sentadilla hack_squat prensa bulgara zancadas ext_cuadriceps curl_femoral aductores abductores'],
+['Glúteo','hip_thrust gluteo patada_polea puente'],
+['Pantorrilla','gemelos gemelos_sentado gemelos_hack'],
+['Abdomen','abdomen crunch_polea elev_piernas plancha']].map(function(g){return[g[0],g[1].split(' ')]});
+var TOTAL=GR.reduce(function(n,g){return n+g[1].length},0);
+var quieto=false;try{quieto=matchMedia('(prefers-reduced-motion: reduce)').matches||!!(navigator.connection&&navigator.connection.saveData)}catch(e){}
+/* WebKit (Safari y todo iOS) no pinta la transparencia de los vídeos webm: ahí la cabecera queda fija */
+var webkit=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Safari\//.test(navigator.userAgent)&&!/Chrom(e|ium)|Android|Edg\//.test(navigator.userAgent))||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var alfa=!webkit&&!quieto&&!!document.createElement('video').canPlayType('video/webm; codecs="vp09.00.10.08"');
+function svg(d,fill){return'<svg viewBox="0 0 24 24" aria-hidden="true"'+(fill?'':' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')+'><path d="'+d+'"/></svg>'}
+var IC={play:svg('M8 5.5v13l10.5-6.5z',1),pause:svg('M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',1),full:svg('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'),close:svg('M6 6l12 12M18 6L6 18'),buscar:svg('M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4')};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fuente(id,vista){return D+id+(vista==='b'?'_b':'')+'.mp4'}
+function poster(id,vista){return D+id+(vista==='b'?'_b':'')+'.webp'}
+
+/* ---------- reproductor de demostración ---------- */
+function figura(id,modo){
+  var f=document.createElement('figure');f.className='afd'+(modo?' af-'+modo:'');f.dataset.ej=id;f.dataset.vista='a';var b=!SIN_B[id];
+  f.innerHTML='<div class="afv"><video muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="'+poster(id)+'" aria-label="AleFit haciendo '+esc(T[id])+'"></video>'+
+  '<span class="aftag" aria-hidden="true"><i></i>AleFit</span>'+
+  '<button type="button" class="afbig" data-af="pp" tabindex="-1" aria-hidden="true">'+IC.play+'</button>'+
+  (modo==='vw'?'':'<button type="button" class="affs" data-af="fs" aria-label="Ver en grande">'+IC.full+'</button>')+
+  '<span class="afbar" aria-hidden="true"><i></i></span></div>'+
+  '<div class="afctl" role="toolbar" aria-label="Controles de la demostración">'+
+  '<button type="button" class="afb" data-af="pp" aria-label="Reproducir">'+IC.play+'</button>'+
+  (b?'<span class="afseg" role="group" aria-label="Ángulo de cámara"><button type="button" data-af="va" aria-pressed="true">Vista 1</button><button type="button" data-af="vb" aria-pressed="false">Vista 2</button></span>':'<span class="afseg afsolo">Una vista</span>')+
+  '<button type="button" class="afb afs" data-af="sl" aria-pressed="false" aria-label="Cámara lenta">½×</button>'+
+  '</div>'+
+  '<figcaption><b>'+esc(T[id])+'</b><span>Cada vuelta es una repetición completa. Con ½× ves el detalle del movimiento.</span></figcaption>';
+  vigila(f);return f}
+function vid(f){return f&&f.querySelector('video')}
+function pinta(f){var v=vid(f);if(!v)return;var on=!v.paused;f.classList.toggle('on',on);f.querySelectorAll('.afb[data-af=pp]').forEach(function(b){b.innerHTML=on?IC.pause:IC.play;b.setAttribute('aria-label',on?'Pausar':'Reproducir')})}
+function carga(f){var v=vid(f);if(v&&!v.getAttribute('src')){v.src=fuente(f.dataset.ej,f.dataset.vista);v.preload='auto'}return v}
+function play(f){var v=carga(f);if(!v)return;document.querySelectorAll('.afd.on').forEach(function(o){if(o!==f){var w=vid(o);if(w)w.pause()}});var p=v.play();if(p&&p.catch)p.catch(function(){pinta(f)})}
+function pausa(f){var v=vid(f);if(v&&!v.paused)v.pause()}
+function vista(f,k){
+  if(f.dataset.vista===k)return;var v=vid(f),r=v&&v.duration?v.currentTime/v.duration:0,iba=v&&!v.paused,rate=v?v.playbackRate:1;f.dataset.vista=k;
+  f.querySelectorAll('[data-af=va],[data-af=vb]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.af==='v'+k))});
+  v.poster=poster(f.dataset.ej,k);v.src=fuente(f.dataset.ej,k);v.playbackRate=rate;
+  v.addEventListener('loadedmetadata',function u(){v.removeEventListener('loadedmetadata',u);try{v.currentTime=r*v.duration}catch(e){}v.playbackRate=rate},{once:true});
+  if(iba||f.dataset.quiere==='1')play(f)}
+function lenta(f,on){var v=vid(f),b=f.querySelector('[data-af=sl]');if(b)b.setAttribute('aria-pressed',String(on));if(v)v.playbackRate=on?.5:1}
+/* barra de la repetición: solo trabaja mientras algo se reproduce */
+var anim=0;
+function barras(){anim=0;var hay=false;document.querySelectorAll('.afd.on').forEach(function(f){var v=vid(f),i=f.querySelector('.afbar i');if(v&&i&&v.duration){i.style.transform='scaleX('+(v.currentTime/v.duration).toFixed(4)+')';hay=true}});if(hay)anim=requestAnimationFrame(barras)}
+/* solo se reproduce lo que se ve */
+var io='IntersectionObserver' in window?new IntersectionObserver(function(E){E.forEach(function(e){var f=e.target;if(e.isIntersecting&&e.intersectionRatio>.35){if(f.dataset.quiere==='1')play(f)}else pausa(f)})},{threshold:[0,.35,.7]}):null;
+function vigila(f){var v=vid(f);v.addEventListener('play',function(){pinta(f);if(!anim)anim=requestAnimationFrame(barras)});v.addEventListener('pause',function(){pinta(f)});v.addEventListener('ratechange',function(){var b=f.querySelector('[data-af=sl]');if(b)b.setAttribute('aria-pressed',String(v.playbackRate<1))});if(io)io.observe(f)}
+function arranca(f){f.dataset.quiere='1';if(quieto){carga(f);pinta(f);return}if(!io)play(f);else{var r=f.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)play(f)}}
+
+/* ---------- capas propias: visor en grande y biblioteca ---------- */
+var pila=[];
+function capa(cls,html,etiqueta){
+  var c=document.createElement('div');c.className='afov '+cls;c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',etiqueta);c.innerHTML=html;
+  c._vuelve=document.activeElement;document.body.appendChild(c);pila.push(c);document.documentElement.classList.add('af-abierto');
+  requestAnimationFrame(function(){c.classList.add('in');var x=c.querySelector('[data-af=cierra]');if(x)x.focus({preventScroll:true})});return c}
+function cierra(c){
+  c=c||pila[pila.length-1];if(!c)return;pila.splice(pila.indexOf(c),1);c.querySelectorAll('video').forEach(function(v){v.pause();v.removeAttribute('src');v.load()});
+  c.classList.remove('in');setTimeout(function(){c.remove()},quieto?0:220);if(!pila.length)document.documentElement.classList.remove('af-abierto');
+  if(c._vuelve&&c._vuelve.focus&&document.contains(c._vuelve))c._vuelve.focus({preventScroll:true})}
+function visor(id,desde){
+  var c=capa('afvw','<div class="afvwp"><button type="button" class="afx" data-af="cierra" aria-label="Cerrar">'+IC.close+'</button></div>',T[id]),f=figura(id,'vw');c.firstChild.appendChild(f);
+  if(desde){var v=vid(desde);if(desde.dataset.vista==='b')vista(f,'b');if(v&&v.playbackRate<1)lenta(f,true);pausa(desde)}
+  f.dataset.quiere='1';play(f)}
+function tarjeta(id){return'<button type="button" class="aflt" data-af="ver" data-id="'+id+'"><span class="afli"><img src="'+poster(id)+'" alt="" loading="lazy" decoding="async" width="240" height="300"></span><span class="afln">'+esc(T[id])+'</span>'+(SIN_B[id]?'':'<span class="aflv">2 vistas</span>')+'</button>'}
+function biblioteca(){
+  var h='<div class="aflp"><header class="aflh"><img class="aflhl" src="alefit/arte/logo.webp" alt="" width="56" height="56"><div><h2>Técnica con AleFit</h2><p>'+TOTAL+' ejercicios. Toca uno para verlo en grande.</p></div><button type="button" class="afx" data-af="cierra" aria-label="Cerrar">'+IC.close+'</button></header>'+
+  '<label class="afls">'+IC.buscar+'<input type="search" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio" autocomplete="off" enterkeyhint="search"></label>'+
+  '<nav class="aflc" aria-label="Grupos musculares">'+GR.map(function(g,i){return'<a href="#afg'+i+'" data-af="grupo">'+g[0]+'</a>'}).join('')+'</nav><div class="aflb">';
+  GR.forEach(function(g,i){h+='<section class="aflg" id="afg'+i+'" data-g="'+nrm(g[0])+'"><h3>'+g[0]+' <span>'+g[1].length+'</span></h3><div class="aflr">'+g[1].map(tarjeta).join('')+'</div></section>'});
+  h+='<p class="afl0" hidden>No hay ningún ejercicio con ese nombre. Prueba con el músculo, por ejemplo «hombro».</p></div></div>';
+  var c=capa('afl',h,'Técnica con AleFit'),q=c.querySelector('input');
+  q.addEventListener('input',function(){var t=nrm(q.value),n=0;c.querySelectorAll('.aflg').forEach(function(s){var g=s.dataset.g.indexOf(t)>-1,k=0;s.querySelectorAll('.aflt').forEach(function(b){var ok=!t||g||nrm(T[b.dataset.id]).indexOf(t)>-1;b.hidden=!ok;if(ok)k++});s.hidden=!k;n+=k});c.querySelector('.afl0').hidden=!!n})}
+
+/* ---------- dónde aparece AleFit ---------- */
+function nombreDe(d){var a=d.closest('article.ex'),n=a&&a.querySelector('.nm');if(!n)return'';for(var i=0;i<n.childNodes.length;i++){var c=n.childNodes[i];if(c.nodeType===3&&c.nodeValue.trim())return c.nodeValue}return n.textContent}
+function enTarjeta(d){
+  var b=d.querySelector('.rfb');if(!b)return;var f=b.querySelector('.afd');
+  if(!f){var id=ejDe(nombreDe(d));if(!id)return;f=figura(id);b.insertBefore(f,b.firstChild);var s=d.querySelector('summary > span');if(s&&!s.querySelector('.afch')){var c=document.createElement('em');c.className='afch';c.setAttribute('aria-hidden','true');c.textContent='Con demo';s.appendChild(c)}}
+  if(d.open)arranca(f);else{f.dataset.quiere='';pausa(f)}}
+function enDetalle(){
+  var p=document.getElementById('dlgB');if(!p)return;var h=p.querySelector('.mkdt');var f=p.querySelector('.afd');
+  if(!h){if(f)pausa(f);return}
+  var id=ejDe(h.textContent);if(f&&f.dataset.ej===id)return;if(f){pausa(f);f.remove()}if(!id)return;
+  f=figura(id,'g');var m=p.querySelector('.mkdh');if(m)m.parentNode.insertBefore(f,m.nextSibling);else p.appendChild(f);arranca(f)}
+function marca(){ /* sello de AleFit en el catálogo de Crear mi rutina */
+  document.querySelectorAll('.mkopen:not([data-afm])').forEach(function(b){b.setAttribute('data-afm','1');var m=(b.getAttribute('aria-label')||'').replace(/^Ver cómo se hace:\s*/,'');if(!ejDe(m))return;var t=b.querySelector('.mkth');if(t){var i=document.createElement('img');i.className='afmk';i.src='alefit/arte/cara.webp';i.alt='';i.title='Con demostración de AleFit';i.loading='lazy';i.decoding='async';t.appendChild(i)}})}
+function cabeceras(){ /* AleFit entrenando en vivo en la cabecera de Pecho, Pierna y Espalda */
+  if(!alfa)return;
+  document.querySelectorAll('.v[data-day=pecho] .sub .mus,.v[data-day=pierna] .sub .mus,.v[data-day=espalda] .sub .mus').forEach(function(m){
+    if(m.querySelector('.afmv'))return;var d=m.closest('.v').dataset.day,v=document.createElement('video');
+    v.className='afmv';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.preload='auto';v.src='alefit/arte/'+d+'.webm';
+    v.addEventListener('playing',function(){m.classList.add('afvivo')},{once:true});m.appendChild(v);
+    if(io){var o=new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})});o.observe(m)}else v.play()})}
+function inicio(){ /* tarjeta de AleFit en el inicio, antes de las rutinas */
+  if(document.body.dataset.p!=='inicio'||document.querySelector('#app .afban'))return;var dc=document.querySelector('#app .dc[data-day]');if(!dc)return;
+  var b=document.createElement('section');b.className='afban';b.setAttribute('aria-label','Técnica con AleFit');
+  b.innerHTML='<div class="afbt"><h2>Aprende la técnica con AleFit</h2><p>'+TOTAL+' ejercicios en bucle, desde dos ángulos y a cámara lenta.</p><button type="button" class="afgo" data-af="lib">Ver los ejercicios</button></div><img src="alefit/arte/heroe.webp" alt="" width="104" height="207" decoding="async">';
+  dc.parentNode.insertBefore(b,dc)}
+/* AleFit en 2D agarrado a los cartelitos del inicio: va en una franja propia encima de cada tarjeta */
+var CART=[['.hh','asoma','der'],['.dc[data-day=pecho]','pulgar','izq'],['.dc[data-day=pierna]','sentadilla','der'],['.dc[data-day=espalda]','dominada','izq'],['.mkcta','escribe','der'],
+['.v[data-day=pecho] > .rcp','asoma','der'],['.v[data-day=pierna] > .rcp','pulgar','izq'],['.v[data-day=espalda] > .rcp','dominada','der'],['.v[data-day] > form.add','escribe','der']];
+var io2='IntersectionObserver' in window?new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'}):null;
+function cartelitos(){
+  CART.forEach(function(c){var t=document.querySelector('#app '+c[0]);if(!t)return;var p=t.previousElementSibling;if(p&&p.classList.contains('af2d'))return;
+    var d=document.createElement('div');d.className='af2d af2d-'+c[1]+' '+c[2];d.setAttribute('aria-hidden','true');d.innerHTML='<img src="alefit/2d/'+c[1]+'.webp" alt="" decoding="async">';
+    t.parentNode.insertBefore(d,t);if(io2&&!quieto)io2.observe(d);else d.classList.add('in')})}
+function emblema(){ /* logo de AleFit fijo arriba a la izquierda: abre la técnica */
+  if(document.querySelector('.aflogo'))return;var b=document.createElement('button');b.type='button';b.className='aflogo';b.dataset.af='lib';b.setAttribute('aria-label','Técnica con AleFit');
+  b.innerHTML='<img src="alefit/arte/logo.webp" alt="" width="44" height="44" decoding="async">';document.body.appendChild(b)}
+var pend=false;
+function repasa(){pend=false;document.querySelectorAll('details.rf').forEach(enTarjeta);enDetalle();marca();cabeceras();inicio();cartelitos()}
+function luego(){if(!pend){pend=true;setTimeout(function(){if(pend)repasa()},40)}}
+
+/* ---------- eventos ---------- */
+document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.matches&&d.matches('details.rf'))enTarjeta(d)},true);
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-af]');
+  if(!b){var vv=e.target.closest&&e.target.closest('.afv video');if(vv)b={dataset:{af:'pp'},closest:function(s){return vv.closest(s)}};else{var ov=e.target.classList&&e.target.classList.contains('afov')?e.target:null;if(ov){e.stopPropagation();cierra(ov)}return}}
+  var a=b.dataset.af;if(a==='grupo'){e.preventDefault();e.stopPropagation();var s=document.getElementById(b.getAttribute('href').slice(1));if(s)s.scrollIntoView({behavior:quieto?'auto':'smooth',block:'start'});return}if(e.preventDefault){e.preventDefault();e.stopPropagation()}
+  if(a==='lib')return biblioteca();
+  if(a==='cierra')return cierra(b.closest('.afov'));
+  if(a==='ver')return visor(b.dataset.id);
+  var f=b.closest('.afd'),v=vid(f);if(!v)return;
+  if(a==='pp'){if(v.paused){f.dataset.quiere='1';play(f)}else{f.dataset.quiere='';v.pause()}}
+  else if(a==='va'||a==='vb')vista(f,a.slice(1));
+  else if(a==='sl'){lenta(f,v.playbackRate===1);if(v.paused){f.dataset.quiere='1';play(f)}}
+  else if(a==='fs')visor(f.dataset.ej,f)},true);
+document.addEventListener('keydown',function(e){
+  if(!pila.length)return;var c=pila[pila.length-1];
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cierra(c);return}
+  if(e.key==='Tab'){var F=[].filter.call(c.querySelectorAll('button:not([hidden]):not([tabindex="-1"]),input,a[href]'),function(x){return x.offsetParent!==null});if(!F.length)return;var i=F.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();F[F.length-1].focus()}else if(!e.shiftKey&&i===F.length-1){e.preventDefault();F[0].focus()}e.stopPropagation()}},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden)document.querySelectorAll('.afd video,.afmv').forEach(function(v){v.pause()})});
+addEventListener('hashchange',function(){while(pila.length)cierra()});
+function inicia(){emblema();var a=document.getElementById('app'),g=document.getElementById('dlg');var mo=new MutationObserver(luego);if(a)mo.observe(a,{childList:true,subtree:true});if(g)mo.observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});luego()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else inicia();
+})();
