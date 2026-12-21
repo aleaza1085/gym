@@ -71,7 +71,7 @@ curl_barra:'Codos quietos junto al cuerpo. Sube la barra sin balanceo, aprieta a
 curl_mancuernas:'Codos pegados. Sube girando la palma hacia arriba, aprieta el bíceps y baja lento.',
 curl_martillo:'Palmas mirándose. Sube la mancuerna con el codo fijo y baja controlando.',
 curl_inclinado:'Banco inclinado y brazos colgando atrás. Sube sin adelantar los codos y baja hasta estirar del todo.',
-curl_predicador_espaldas:'Sentado de espaldas en el banco predicador, inclinado atrás y con el brazo por detrás apoyado en la almohadilla. El codo no se mueve: sube la mancuerna hacia el hombro y baja lento hasta estirar del todo. Un brazo a la vez.',
+curl_predicador_espaldas:'Sentado de espaldas en el banco predicador, con la espalda y la parte de atrás de los brazos apoyadas en la almohadilla. Los codos no se despegan y el cuerpo no se balancea: sube las dos mancuernas hacia los hombros y baja lento hasta estirar del todo.',
 curl_predicador:'En el banco predicador con barra Z: brazos apoyados en la almohadilla. Sube sin despegar los codos y baja lento casi hasta estirar.',
 curl_polea:'Codos fijos a los lados. Sube el asa apretando el bíceps y vuelve resistiendo la polea.',
 triceps_cuerda:'Codos pegados al cuerpo. Empuja la cuerda abajo separando las manos al final y sube lento.',
