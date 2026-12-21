@@ -30,9 +30,9 @@ html.af-abierto,html.af-abierto body{overflow:hidden}
 /* ---------- cabecera de cada día: el apartado hecho en Blender ---------- */
 .v[data-day=pecho] .sub .mus,.v[data-day=pierna] .sub .mus,.v[data-day=espalda] .sub .mus{width:min(62%,250px);aspect-ratio:auto;height:auto;top:40px;right:6px;bottom:112px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 86%,transparent 100%);background:50% 100%/contain no-repeat;filter:drop-shadow(0 0 22px var(--af-luz)) drop-shadow(0 10px 12px rgba(0,0,0,.6));animation:afsube .55s .05s cubic-bezier(.3,1.3,.5,1) both}
 .v[data-day=pecho] .sub .mus svg,.v[data-day=pierna] .sub .mus svg,.v[data-day=espalda] .sub .mus svg{display:none}
-.v[data-day=pecho] .sub .mus{background-image:url(arte/pecho.webp)}
-.v[data-day=pierna] .sub .mus{background-image:url(arte/pierna.webp)}
-.v[data-day=espalda] .sub .mus{background-image:url(arte/espalda.webp)}
+.v[data-day=pecho] .sub .mus{background-image:url(arte/musc_pecho.webp)}
+.v[data-day=pierna] .sub .mus{background-image:url(arte/musc_pierna.webp)}
+.v[data-day=espalda] .sub .mus{background-image:url(arte/musc_espalda.webp)}
 .v[data-day] .sub .mus.afvivo{background-image:none}
 .afmv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .3s}
 .afvivo .afmv{opacity:1}
@@ -144,3 +144,42 @@ html.af-abierto .aflogo{visibility:hidden}
 .aflh{align-items:center}
 .aflhl{flex:none;width:56px;height:56px;border-radius:50%;filter:drop-shadow(0 0 12px rgba(255,138,42,.4))}
 .aflh>div{flex:1;min-width:0}
+/* ---- Técnica arriba de cada ejercicio: vídeo a la izquierda, cómo hacerlo y controles a la derecha ---- */
+.afd.af-top{--w:none;grid-template-columns:minmax(0,47%) minmax(0,1fr);grid-template-areas:"v c" "v k";align-items:start;justify-items:stretch;gap:10px 14px;margin:2px 0 14px;padding:12px;border-radius:22px;background:radial-gradient(90% 120% at 0% 0%,rgba(255,138,42,.18),transparent 62%),linear-gradient(170deg,#1d110a,#0f0805);border:1px solid rgba(244,184,60,.34);box-shadow:inset 0 1px 0 rgba(255,220,160,.12)}
+.af-top .afv{grid-area:v;max-width:none;border-radius:16px;box-shadow:0 0 0 1px rgba(244,184,60,.5),0 0 30px -10px var(--af-luz)}
+.af-top figcaption{grid-area:c;max-width:none;text-align:left;gap:6px}
+.af-top figcaption b{font-size:21px;line-height:.95}
+.af-top figcaption span:not(.afdt){display:none}
+.af-top .afdt{font-size:14px!important;line-height:1.42!important;color:var(--af-papel)!important}
+.af-top .afctl{grid-area:k;justify-content:flex-start;align-self:end;max-width:none;gap:6px}
+.af-top .afctl .afb{min-width:40px;height:40px;padding:0 10px}
+.af-top .afseg button{height:34px;padding:0 9px;font-size:13px}
+.af-top .aftag{display:none}
+.af-top .afbig{width:54px;height:54px;margin:-27px 0 0 -27px}
+.af-top .affs{width:38px;height:38px;right:6px;bottom:10px}
+.afdt{display:block;color:var(--af-papel)}
+@media (max-width:359px){.afd.af-top{grid-template-columns:1fr;grid-template-areas:"v" "c" "k"}}
+/* ---- «Trabaja»: AleFit enseñando el músculo ---- */
+img.bth.afmu{object-fit:cover;background:none}
+.mkth img.bth.afmu{border-radius:14px}
+.afrfh{align-items:center}
+.afrfh .rff{width:104px;height:130px;border-radius:18px;background:radial-gradient(80% 70% at 50% 45%,rgba(255,90,40,.22),transparent 72%),#120a06;border-color:rgba(244,184,60,.35)}
+img.bth.afmur{object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+/* ---- Rutina recomendada: la técnica de cada ejercicio con AleFit ---- */
+.afrr{margin-top:16px;padding:14px;border-radius:22px;background:radial-gradient(80% 60% at 100% 0%,rgba(255,138,42,.2),transparent 64%),linear-gradient(170deg,#1f120a,#0f0805);border:1px solid rgba(244,184,60,.38)}
+.afrr header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.afrr header img{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 1px rgba(244,184,60,.5)}
+.afrr h3{margin:0;font:900 22px/1 var(--fd);text-transform:uppercase;color:#ffd890;text-wrap:balance}
+.afrr header p{margin:4px 0 0;font-size:13px;line-height:1.35;color:var(--af-gris)}
+.afrr ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.afrr li button{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px 12px 8px 8px;border-radius:16px;border:1px solid rgba(244,184,60,.22);background:#170d08;color:var(--af-papel);text-align:left;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+@media (hover:hover){.afrr li button:hover{border-color:rgba(244,184,60,.6);background:#1d110a}}
+.afrr li button:focus-visible{outline:2px solid var(--af-oro);outline-offset:2px}
+.afrri{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#140a06;box-shadow:0 0 0 1px rgba(244,184,60,.35)}
+.afrri img{display:block;width:100%;height:100%;object-fit:cover}
+.afrri i{position:absolute;right:4px;bottom:4px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#1d0f05;background:linear-gradient(180deg,#ffe0a0,var(--af-oro))}
+.afrri i svg{width:13px;height:13px}
+.afrrt b{display:block;font:800 16px/1.15 var(--fn);color:#ffe2b0}
+.afrrt span{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:var(--mut)}
+.afrr .afgo{display:block;width:100%;margin-top:12px}
+
