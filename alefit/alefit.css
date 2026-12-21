@@ -162,8 +162,10 @@ html.af-abierto .aflogo{visibility:hidden}
 /* ---- «Trabaja»: AleFit enseñando el músculo ---- */
 img.bth.afmu{object-fit:cover;background:none}
 .mkth img.bth.afmu{border-radius:14px}
-.afrfh{align-items:center}
-.afrfh .rff{width:104px;height:130px;border-radius:18px;background:radial-gradient(80% 70% at 50% 45%,rgba(255,90,40,.22),transparent 72%),#120a06;border-color:rgba(244,184,60,.35)}
+.afrfh{align-items:center;gap:14px}
+.afrfh p{font-size:15px;line-height:1.45}
+.afrfh p b{display:block;font-size:12px;letter-spacing:.06em;color:#ffb35c;margin-bottom:2px}
+.afrfh .rff{width:min(46%,176px);height:auto;aspect-ratio:4/5;border-radius:18px;background:radial-gradient(80% 70% at 50% 45%,rgba(255,90,40,.22),transparent 72%),#120a06;border-color:rgba(244,184,60,.35)}
 img.bth.afmur{object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 /* ---- Rutina recomendada: la técnica de cada ejercicio con AleFit ---- */
 .afrr{margin-top:16px;padding:14px;border-radius:22px;background:radial-gradient(80% 60% at 100% 0%,rgba(255,138,42,.2),transparent 64%),linear-gradient(170deg,#1f120a,#0f0805);border:1px solid rgba(244,184,60,.38)}
@@ -246,3 +248,96 @@ img.afe{display:inline-block;width:1.45em;height:1.45em;vertical-align:-.38em;ma
 .mu-here.afmuh .mu-lk{color:#ffc46b}
 .mu-here.afmuh .mu-eq i{background:linear-gradient(#ffd27a,#ff7a2a)!important}
 #msB > header h2{background:linear-gradient(#fff,#ffb35a);-webkit-background-clip:text;background-clip:text}
+/* barra de navegación: iconos de AleFit (Codex) */
+.tb a .tbi{display:block;width:30px;height:30px;object-fit:contain;filter:grayscale(.9) brightness(.72) contrast(1.05);opacity:.9;transition:filter .3s,transform .4s var(--spring,cubic-bezier(.3,1.6,.5,1)),opacity .3s;-webkit-user-drag:none;pointer-events:none}
+.tb a:hover .tbi{filter:grayscale(.4) brightness(.9)}
+.tb a[aria-current=page] .tbi{filter:drop-shadow(0 0 6px rgba(255,150,40,.75)) drop-shadow(0 2px 2px rgba(0,0,0,.6));opacity:1;transform:translateY(-3px) scale(1.22)}
+.tb a{gap:2px;padding-top:7px}
+@media (prefers-reduced-motion:reduce){.tb a .tbi{transition:none}}
+/* ===== Crear mi rutina: lista de ejercicios más clara (fila con la foto de AleFit haciendo el ejercicio) ===== */
+#mk-cat .mkg{grid-template-columns:1fr;gap:10px}
+#mk-cat .mkcard{display:block;border-radius:20px;contain-intrinsic-size:auto 116px}
+#mk-cat .mkopen{grid-template-rows:none;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px;padding:8px}
+#mk-cat .mkth{height:96px;width:96px;border-radius:16px;border:0;overflow:hidden;background:#0d0f13}
+#mk-cat .mkth .bth,#mk-cat .mkth img.afmini{width:96px;height:96px;border-radius:16px;object-fit:cover}
+#mk-cat .mkth .afmk{width:24px;height:24px;right:4px;bottom:4px}
+#mk-cat .mkbd{padding:2px 4px 2px 0;gap:4px;align-self:stretch;align-content:start}
+#mk-cat .mkbd .lvb{max-width:100%}
+#mk-cat .mkver{min-height:34px;margin-top:auto;white-space:nowrap}
+#mk-cat .mkbd b{font-size:16.5px}
+.mkver{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-size:12.5px;font-weight:700;color:#ffb35c}
+.mkver svg{width:13px;height:13px;fill:currentColor;stroke:none}
+#mk-cat .mkadd{position:absolute;top:auto;left:auto;right:10px;bottom:10px;width:auto;height:40px;margin:0;padding:0 14px;border-radius:15px;background:linear-gradient(180deg,#2a2018,#17110c);border:1.5px solid #6b4a2a;color:#ffd9a8}
+#mk-cat .mkcard.on .mkadd{background:linear-gradient(145deg,#ffb347,#ff6a1a);border-color:#ffb347;color:#1a0d04;box-shadow:0 0 18px -4px #ff8a2a}
+.mkat{display:inline-flex;align-items:center;gap:6px}.mkat svg{width:16px;height:16px}.mkat em{font-style:normal;font:800 14.5px/1 var(--fb)}
+#mk-cat .mkcard.on{border-color:#ff8a2a;box-shadow:0 0 0 1px #ff8a2a,0 14px 30px -14px rgba(255,120,30,.6)}
+@media (max-width:359px){#mk-cat .mkopen{grid-template-columns:76px minmax(0,1fr)}#mk-cat .mkth,#mk-cat .mkth .bth,#mk-cat .mkth img.afmini{width:76px;height:76px}.mkat em{display:none}#mk-cat .mkadd{padding:0 12px}}
+.mkpasos{margin:6px 0 4px;padding:0;list-style:none;counter-reset:p;display:grid;gap:6px}
+.mkpasos li{counter-increment:p;display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;font-size:14px;color:var(--mut)}
+.mkpasos li::before{content:counter(p);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#3a2412;border:1px solid #b8702e;color:#ffc27a;font:800 12px/1 var(--fb)}
+.mkpasos b{color:var(--fg)}
+/* músculo prioritario */
+.pri{display:grid;gap:8px;margin-top:12px}
+.mkpri .pri{margin-top:6px}
+.pri > b{font-size:16px}.pri .mut{font-size:13.5px;margin:0}
+.pric{display:flex;flex-wrap:wrap;gap:6px}
+.pric .mkc.on{background:linear-gradient(145deg,#ffb347,#ff6a1a);border-color:#ffb347;color:#1a0d04}
+.tip.tipp{border-color:#ff8a2a;background:linear-gradient(180deg,rgba(255,138,42,.16),rgba(255,138,42,.05));color:var(--fg)}
+.ub3.ubp{background:linear-gradient(145deg,#ffb347,#ff6a1a);color:#1a0d04;border-color:#ffb347}
+.mkpri .stt small{font:600 12px/1 var(--fb);color:var(--faint);text-transform:none;letter-spacing:0}
+.hs .pri > b{font:800 16px/1.2 var(--fb);text-transform:none;color:#fff}
+.hs .pri p b,.pri p b{font:inherit;font-weight:800;text-transform:none;color:#fff;letter-spacing:0}
+.pri .tip{margin:2px 0 0}
+
+/* inicio: tarjetas de Pecho, Pierna y Espalda con AleFit enseñando la piel y la zona que se trabaja */
+.dc .dmus.afcam{right:2px;bottom:0;top:auto;width:auto;height:calc(100% - 6px);max-height:210px;aspect-ratio:1;opacity:1;mix-blend-mode:normal;transform:none;filter:drop-shadow(0 0 18px rgba(255,120,40,.45)) drop-shadow(0 8px 10px rgba(0,0,0,.55));transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.dc .dmus.afcam img{display:block;width:100%;height:100%;object-fit:contain;object-position:100% 100%}
+.dc .dmus.afcam::before{content:"";position:absolute;inset:18% 8% 4% 12%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,140,50,.38),transparent);filter:blur(8px);z-index:-1}
+.dc:hover .dmus.afcam,.dc:focus-visible .dmus.afcam{transform:scale(1.05);opacity:1}
+.dc[data-day=pecho],.dc[data-day=pierna],.dc[data-day=espalda]{min-height:176px;padding-right:46%}
+@media (prefers-reduced-motion:reduce){.dc .dmus.afcam{transition:none}}
+body .dc[data-day=pecho]:has(.dmus) .rg,body .dc[data-day=pierna]:has(.dmus) .rg,body .dc[data-day=espalda]:has(.dmus) .rg{--s:48px!important;inset:auto auto 16px 146px;z-index:2}
+
+/* ---------- reproductor de música con AleFit: vinilo, AleFit bailando y visualizador ---------- */
+.mp3 .mp3-b{background:radial-gradient(120% 70% at 50% 0,rgba(255,130,40,.22),transparent 60%),linear-gradient(170deg,#2b170d 0%,#140b07 55%,#0a0605 100%);border:1px solid rgba(255,160,70,.35);box-shadow:0 22px 50px -14px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.6),0 0 36px -10px rgba(255,120,40,.55)}
+.mp3 .mp3-hd{background:linear-gradient(180deg,#120905,#1d0f08);box-shadow:inset 0 0 0 1px rgba(255,150,60,.22)}
+.mp3 .mp3-led{background:#ff8a2a;box-shadow:0 0 10px #ff8a2a}
+.mp3.suena .mp3-led{animation:aflat 1s ease-in-out infinite}
+@keyframes aflat{50%{opacity:.35;box-shadow:0 0 2px #ff8a2a}}
+.mp3 .mp3-hd b{color:#ffcf8a}
+.mp3.loc .mp3-scr{background:radial-gradient(90% 60% at 50% 18%,rgba(255,120,40,.16),transparent 70%),linear-gradient(180deg,#0d0705,#170d08);border-color:#050302;box-shadow:inset 0 0 0 1px rgba(255,150,60,.2)}
+.lp{gap:10px;padding:14px 14px 16px}
+.lp-art{position:relative;height:120px;display:flex;align-items:flex-end;justify-content:center;gap:0;margin-bottom:-4px}
+.lp-disc{position:relative;width:110px;height:110px;margin-right:-22px;border-radius:50%;flex:none;align-self:center;
+  background:repeating-radial-gradient(circle,#0a0a0a 0 2px,#1b1b1b 2px 3px),#111;box-shadow:0 0 0 3px #050505,0 10px 26px rgba(0,0,0,.7),0 0 30px -6px rgba(255,120,40,.5);display:grid;place-items:center}
+.lp-disc .lp-gr{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 10%,rgba(255,255,255,.14) 14%,transparent 20% 60%,rgba(255,255,255,.1) 64%,transparent 70%);pointer-events:none}
+.lp-disc img{position:relative;width:48px;height:48px;border-radius:50%;object-fit:cover;background:#ff8a2a;box-shadow:0 0 0 3px #ff8a2a,0 0 0 5px #1a0d06}
+.lp-disc::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#050505;box-shadow:0 0 0 2px #ffcf8a}
+.lp.on .lp-disc{animation:afgira 3.2s linear infinite}
+.lp.on .lp-disc .lp-gr{animation:afgira 3.2s linear infinite reverse}
+@keyframes afgira{to{transform:rotate(360deg)}}
+.lp-ale{position:relative;z-index:1;height:122px;width:auto;filter:drop-shadow(0 0 16px rgba(255,140,40,.5)) drop-shadow(0 6px 8px rgba(0,0,0,.6));transform-origin:50% 100%}
+.lp.on .lp-ale{animation:afbaila 1s ease-in-out infinite}
+.lp-viz{display:block;width:100%;height:46px;border-radius:14px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.15));box-shadow:inset 0 0 0 1px rgba(255,150,60,.14)}
+.lp-tt b{color:#ffcf8a;text-shadow:0 0 14px rgba(255,140,40,.55);font-size:22px}
+.lp-tt small{color:#c9a988}
+.lp input[type=range]{-webkit-appearance:none;appearance:none;height:28px;--p:0%;cursor:pointer}
+.lp input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#ff5a1a,#ffb347 var(--p),rgba(255,255,255,.1) var(--p));box-shadow:0 0 12px -2px rgba(255,120,40,.6)}
+.lp input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.1)}
+.lp input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:linear-gradient(90deg,#ff5a1a,#ffb347)}
+.lp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#ffb347 60%,#e0701c);box-shadow:0 0 0 3px #1a0d06,0 0 14px rgba(255,150,50,.9)}
+.lp input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#ffb347;box-shadow:0 0 0 3px #1a0d06,0 0 14px rgba(255,150,50,.9)}
+.lp-tm{color:#c9a988}
+.lp-b{background:radial-gradient(circle at 34% 26%,#4a2b1b,#1f120b 62%,#120a06);border-color:rgba(255,150,60,.35);color:#ffdcae}
+.lp-b.lp-p{width:78px;height:78px;color:#1d0f05;background:radial-gradient(circle at 35% 28%,#ffe7b0,#ffb347 45%,#ff6a1f 100%);border-color:#ffcf8a;box-shadow:0 10px 26px -6px rgba(255,110,30,.85),inset 0 1px 0 rgba(255,255,255,.6)}
+.lp.on .lp-b.lp-p{animation:aflat2 1s ease-in-out infinite}
+@keyframes aflat2{50%{box-shadow:0 10px 34px -2px rgba(255,130,40,1),inset 0 1px 0 rgba(255,255,255,.6)}}
+.lp-m{color:#d9b894;background:linear-gradient(180deg,#24140b,#170d07);border-color:rgba(255,150,60,.22)}
+.lp-m.on{color:#ffcf8a;border-color:#ff9a3a;box-shadow:0 0 0 3px rgba(255,140,40,.18)}
+.lp-i.on{background:rgba(255,140,40,.14);border-color:#ff9a3a;box-shadow:inset 0 0 0 1.5px #ff9a3a}
+.lp-i.on b,.lp-i.on em{color:#ffcf8a}
+.mp3.loc.min .lp-only{color:#ffb347}
+@media (prefers-reduced-motion:reduce){.lp.on .lp-disc,.lp.on .lp-disc .lp-gr,.lp.on .lp-ale,.lp.on .lp-b.lp-p,.mp3.suena .mp3-led{animation:none}}
+.mp3.loc.max .mp3-scr{max-height:min(calc(100vh - 330px),540px)}
+.mp3 .mp3-kb{background:radial-gradient(circle at 34% 26%,#5a331d,#24140b 62%,#140b06);border-color:rgba(255,150,60,.4);color:#ffdcae;box-shadow:0 6px 14px -6px rgba(255,110,30,.6)}
+.mp3 .mp3-k small{color:#d9b894}
