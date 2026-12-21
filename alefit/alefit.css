@@ -455,3 +455,10 @@ body .v[data-day] .sub:has(.afcamh) .sub-n{position:relative;z-index:2;max-width
 .afcrl .hoy{background:rgba(255,170,60,.16);box-shadow:inset 0 0 0 1px rgba(255,190,90,.6)}
 .afcrl .hoy img{filter:none}
 .afcrl small{font:700 11px var(--fb);color:var(--mut)}
+/* v65 AleFit crece contigo: 4 niveles, con globo diciendo el tiempo */
+.afcrv{position:relative;display:grid;justify-items:center;align-self:end}
+.afcrg{position:relative;z-index:1;margin:0 0 6px;padding:7px 10px;border-radius:14px 14px 14px 4px;background:#fff6e6;color:#2a1607;font:600 12.5px/1.25 var(--fb);text-align:center;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+.afcrg b{font-weight:800;color:#b34700}
+.afcrg::after{content:"";position:absolute;left:22px;bottom:-7px;border:7px solid transparent;border-top-color:#fff6e6;border-bottom:0}
+.afcrl{grid-template-columns:repeat(4,1fr)}
+.afcrl img{height:56px}

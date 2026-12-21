@@ -271,7 +271,8 @@ function vistas(){
   document.querySelectorAll('#app .v > .sub').forEach(function(sb){var h=sb.querySelector('h1'),k=h&&h.textContent.trim(),a=VART[k];if(!a||(sb.nextElementSibling&&sb.nextElementSibling.classList.contains('afsaw')))return;
     var f=document.createElement('div');f.className='afsaw afsa-'+(k==='Logros'?'log':'cal');f.innerHTML='<img class="afsa" src="alefit/'+a[0]+'.webp" alt="'+a[1]+'" decoding="async">';sb.parentNode.insertBefore(f,sb.nextSibling)});
   var mh=document.querySelector('#msB .mu-here');if(mh&&!mh.querySelector('.afmus')){var m=document.createElement('img');m.className='afmus';m.src='alefit/arte/musica.webp';m.alt='AleFit escuchando música';m.decoding='async';mh.insertBefore(m,mh.firstChild);mh.classList.add('afmuh')}}
-function repasa(){pend=false;vistas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos()}
+function repasa(){pend=false;vistas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos();if(!subio&&window.afSube&&document.querySelector('#app .v')){subio=true;try{afSube()}catch(e){}}}
+var subio=false;
 function luego(){if(!pend){pend=true;setTimeout(function(){if(pend)repasa()},40)}}
 
 /* ---------- eventos ---------- */
