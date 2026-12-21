@@ -7,7 +7,7 @@ var N={ /* nombre del ejercicio (sin tildes, en minúsculas) -> demostración */
 'press inclinado':'inclinado_barra','press plano':'banca','press inclinado con mancuernas':'inclinado_mancuernas','press plano con mancuernas':'plano_mancuernas','peck deck':'aperturas','cruce de poleas':'cruce_poleas',
 'remo t':'remo_t_apoyado','jalon al pecho':'jalon','jalon agarre neutro':'jalon_neutro','remo':'remo_maquina','remo con mancuerna':'remo_mancuerna','remo en polea baja':'remo_polea','dominadas':'dominadas','pullover en polea':'pullover_polea',
 'elevaciones laterales':'lateral','press militar con barra':'press_militar','press de hombro con mancuernas':'press_mancuernas','pajaros (deltoide posterior)':'posteriores','posterior':'posteriores','face pull':'face_pull',
-'curl de biceps':'curl_barra','curl predicador':'curl_predicador','curl martillo':'curl_martillo','curl inclinado':'curl_inclinado','curl en polea':'curl_polea',
+'curl de biceps':'curl_predicador_espaldas','curl predicador de espaldas':'curl_predicador_espaldas','curl con barra':'curl_barra','curl predicador':'curl_predicador','curl martillo':'curl_martillo','curl inclinado':'curl_inclinado','curl en polea':'curl_polea',
 'extension de triceps':'triceps_cuerda','triceps':'triceps_cuerda','jm press':'jm_press','press frances':'press_frances','triceps en polea':'triceps_barra','fondos':'fondos','fondos en banco':'fondos_banco',
 'patron de sentadilla':'sentadilla','prensa de piernas':'prensa','extension de cuadriceps':'ext_cuadriceps','sentadilla bulgara':'bulgara','sentadilla hack':'hack_squat','zancadas':'zancadas',
 'maquina femoral acostado':'curl_femoral','maquina de femoral':'curl_femoral','peso muerto rumano':'peso_muerto','curl femoral sentado':'curl_femoral',
@@ -22,7 +22,7 @@ var R=[[/aductor/,'aductores'],[/abductor/,'abductores'],[/bulgara/,'bulgara'],[
 [/dominada|pull ?up|chin ?up/,'dominadas'],[/jalon.*neutr|neutr.*jalon/,'jalon_neutro'],[/jalon|pulldown|pull down/,'jalon'],[/pullover/,'pullover_polea'],[/face ?pull/,'face_pull'],
 [/remo.*mancuerna/,'remo_mancuerna'],[/remo.*apoyad/,'remo_t_apoyado'],[/remo (en )?t\b|remo-t|t-bar/,'remo_t_apoyado'],[/remo.*polea|polea.*remo|remo sentado|gironda/,'remo_polea'],[/remo.*barra|pendlay/,'remo_barra'],[/remo|row/,'remo_maquina'],
 [/fondos.*banco|banco.*fondos/,'fondos_banco'],[/fondos|dips?\b/,'fondos'],[/\bjm\b/,'jm_press'],[/frances|skull/,'press_frances'],[/triceps.*cuerda|cuerda/,'triceps_cuerda'],[/triceps.*(barra|polea)|pushdown/,'triceps_barra'],[/tricep|extension de codo/,'triceps_cuerda'],
-[/martillo|hammer/,'curl_martillo'],[/curl.*inclinad/,'curl_inclinado'],[/predicador|scott/,'curl_predicador'],[/curl.*polea|polea.*curl/,'curl_polea'],[/curl.*mancuerna/,'curl_mancuernas'],[/curl|bicep/,'curl_barra'],
+[/martillo|hammer/,'curl_martillo'],[/curl.*inclinad/,'curl_inclinado'],[/(predicador|scott).*(espalda|detras)|(espalda|detras).*predicador/,'curl_predicador_espaldas'],[/predicador|scott/,'curl_predicador'],[/curl.*polea|polea.*curl/,'curl_polea'],[/curl.*mancuerna/,'curl_mancuernas'],[/curl|bicep/,'curl_barra'],
 [/peck|contractor|mariposa|pec deck/,'aperturas'],[/cruce|crossover/,'cruce_poleas'],[/apertura|fly/,'aperturas_mancuernas'],
 [/inclinad.*maquina|maquina.*inclinad/,'inclinado_maquina'],[/inclinad.*mancuerna|mancuerna.*inclinad/,'inclinado_mancuernas'],[/inclinad/,'inclinado_barra'],
 [/plano.*mancuerna|mancuerna.*plano/,'plano_mancuernas'],[/(press|empuje).*maquina|maquina.*(pecho|press)/,'press_pecho'],[/banca|press plano|bench|press de pecho/,'banca'],
@@ -30,7 +30,7 @@ var R=[[/aductor/,'aductores'],[/abductor/,'abductores'],[/bulgara/,'bulgara'],[
 var T={inclinado_barra:'Press inclinado con barra',banca:'Press de banca',inclinado_mancuernas:'Press inclinado con mancuernas',plano_mancuernas:'Press plano con mancuernas',aperturas:'Peck deck',cruce_poleas:'Cruce de poleas',aperturas_mancuernas:'Aperturas con mancuernas',
 remo_t:'Remo en T',jalon:'Jalón al pecho',jalon_neutro:'Jalón agarre neutro',remo_maquina:'Remo en máquina',remo_mancuerna:'Remo con mancuerna',remo_polea:'Remo en polea baja',dominadas:'Dominadas',pullover_polea:'Pullover en polea',
 lateral:'Elevaciones laterales',press_militar:'Press militar sentado',press_mancuernas:'Press de hombro con mancuernas',posteriores:'Pájaros en peck deck',face_pull:'Face pull',
-curl_barra:'Curl con barra',curl_predicador:'Curl predicador',curl_martillo:'Curl martillo',curl_inclinado:'Curl inclinado',curl_polea:'Curl en polea',curl_mancuernas:'Curl con mancuernas',
+curl_barra:'Curl con barra',curl_predicador:'Curl predicador',curl_predicador_espaldas:'Curl predicador de espaldas',curl_martillo:'Curl martillo',curl_inclinado:'Curl inclinado',curl_polea:'Curl en polea',curl_mancuernas:'Curl con mancuernas',
 triceps_cuerda:'Tríceps con cuerda',jm_press:'JM press',press_frances:'Press francés',triceps_barra:'Tríceps en polea',fondos:'Fondos',fondos_banco:'Fondos en banco',
 sentadilla:'Sentadilla',prensa:'Prensa de piernas',ext_cuadriceps:'Extensión de cuádriceps',bulgara:'Sentadilla búlgara',hack_squat:'Sentadilla hack',zancadas:'Zancadas',
 curl_femoral:'Máquina femoral acostado',peso_muerto:'Peso muerto rumano',hip_thrust:'Hip thrust',abductores:'Abductores',aductores:'Aductores',patada_polea:'Patada de glúteo en polea',puente:'Puente de glúteo',gluteo:'Máquina de glúteo',
@@ -71,6 +71,7 @@ curl_barra:'Codos quietos junto al cuerpo. Sube la barra sin balanceo, aprieta a
 curl_mancuernas:'Codos pegados. Sube girando la palma hacia arriba, aprieta el bíceps y baja lento.',
 curl_martillo:'Palmas mirándose. Sube la mancuerna con el codo fijo y baja controlando.',
 curl_inclinado:'Banco inclinado y brazos colgando atrás. Sube sin adelantar los codos y baja hasta estirar del todo.',
+curl_predicador_espaldas:'Sentado de espaldas en el banco predicador, inclinado atrás y con el brazo por detrás apoyado en la almohadilla. El codo no se mueve: sube la mancuerna hacia el hombro y baja lento hasta estirar del todo. Un brazo a la vez.',
 curl_predicador:'En el banco predicador con barra Z: brazos apoyados en la almohadilla. Sube sin despegar los codos y baja lento casi hasta estirar.',
 curl_polea:'Codos fijos a los lados. Sube el asa apretando el bíceps y vuelve resistiendo la polea.',
 triceps_cuerda:'Codos pegados al cuerpo. Empuja la cuerda abajo separando las manos al final y sube lento.',
@@ -104,7 +105,7 @@ var SIN_B={gluteo:1,crunch_polea:1,patada_polea:1,plancha:1,puente:1,prensa:1};
 var GR=[['Pecho','banca inclinado_barra plano_mancuernas inclinado_mancuernas press_pecho inclinado_maquina aperturas cruce_poleas fondos'],
 ['Espalda','jalon jalon_neutro dominadas remo_barra remo_t remo_t_apoyado remo_maquina remo_polea remo_mancuerna pullover_polea peso_muerto'],
 ['Hombro','press_militar press_mancuernas lateral posteriores face_pull'],
-['Bíceps','curl_barra curl_mancuernas curl_martillo curl_inclinado curl_predicador curl_polea'],
+['Bíceps','curl_barra curl_mancuernas curl_martillo curl_inclinado curl_predicador curl_predicador_espaldas curl_polea'],
 ['Tríceps','triceps_cuerda triceps_barra press_frances jm_press fondos_banco'],
 ['Pierna','sentadilla hack_squat prensa bulgara zancadas ext_cuadriceps curl_femoral aductores abductores'],
 ['Glúteo','hip_thrust gluteo patada_polea puente'],
@@ -194,8 +195,12 @@ function enDetalle(){
 function marca(){ /* sello de AleFit en el catálogo de Crear mi rutina */
   document.querySelectorAll('.mkopen:not([data-afm])').forEach(function(b){b.setAttribute('data-afm','1');var m=(b.getAttribute('aria-label')||'').replace(/^Ver cómo se hace:\s*/,'');if(!ejDe(m))return;var t=b.querySelector('.mkth');if(t){var i=document.createElement('img');i.className='afmk';i.src='alefit/arte/cara.webp';i.alt='';i.title='Con demostración de AleFit';i.loading='lazy';i.decoding='async';t.appendChild(i)}})}
 function cabeceras(){ /* AleFit entrenando en vivo en la cabecera de Pecho, Pierna y Espalda */
+  /* dentro del día: AleFit se levanta la camiseta y enseña en naranja lo que se trabaja */
+  document.querySelectorAll('.v[data-day=pecho] .sub .mus,.v[data-day=pierna] .sub .mus,.v[data-day=espalda] .sub .mus').forEach(function(m){
+    if(m.querySelector('.afchd'))return;var d=m.closest('[data-day]').dataset.day;
+    m.classList.add('afcamh');m.insertAdjacentHTML('beforeend','<img class="afchd" src="alefit/camisa/'+d+'.webp" alt="" decoding="async">')});
   if(!alfa)return;
-  document.querySelectorAll('.v[data-day=pecho] .sub .mus,.v[data-day=pierna] .sub .mus,.v[data-day=espalda] .sub .mus,.hero.hh[data-day=pecho] .hmus,.hero.hh[data-day=pierna] .hmus,.hero.hh[data-day=espalda] .hmus').forEach(function(m){
+  document.querySelectorAll('.hero.hh[data-day=pecho] .hmus,.hero.hh[data-day=pierna] .hmus,.hero.hh[data-day=espalda] .hmus').forEach(function(m){
     if(m.querySelector('.afmv'))return;var d=m.closest('[data-day]').dataset.day,v=document.createElement('video');
     v.className='afmv';v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.preload='auto';v.poster='alefit/arte/musc_'+d+'.webp';v.src='alefit/arte/musc_'+d+'.webm';
     var aj=function(){var sb=m.closest('.sub,.hero'),t=sb.querySelector('h1,h2');if(!t)return;var a=m.getBoundingClientRect(),b=t.getBoundingClientRect(),c=sb.getBoundingClientRect();if(!a.height)return;var top=Math.min(0,c.top+10-a.top);v.style.top=top+'px';v.style.height=Math.max(96,b.top-a.top-top-2)+'px'};
