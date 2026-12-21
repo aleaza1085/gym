@@ -208,11 +208,12 @@ function greet(){var h=new Date().getHours();return h<6?'Buenas noches':h<12?'Bu
 function homeV(){var s=state.session,h=state.history,lh=h[h.length-1],tot=0,i;h.forEach(function(r){r.items.forEach(function(x){tot+=x.sets.length})});
 var day=s?s.day:state.last?state.last.day:lh?lh.day:'pecho',d=ds(day),hero;
 var today=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+var nx=(state.routine[day]||[]).find(function(e){return e.sets.some(function(z){return!z.d})})||(state.routine[day]||[])[0],nxs=nx?nx.sets.filter(function(z){return z.d}).length+1:0;
 if(s)hero='<div class="hh-top"><div class="hh-t"><p class="mut hh-live">Sesión en curso · '+DAYS[s.day]+'</p><div class="hh-clock tn" data-el>'+hms(Date.now()-s.start)+'</div><p class="mut tn">'+d.d+' de '+d.t+' series</p></div>'+ring(d.p,96)+'</div>';
 else hero='<div class="hh-top"><div class="hh-t"><h2 class="hh-d">'+DAYS[day]+'</h2><p class="mut">'+(lh?'Último día trabajado: '+DAYS[lh.day]+' · '+fd(lh.start,true):'Aún no has finalizado ningún entrenamiento')+'</p></div><span class="hh-ico" aria-hidden="true">'+ic(ICO[day])+'</span></div>';
 var cards=ORDER.map(function(k){var x=ds(k);var dt='',j;for(j=0;j<x.n&&j<14;j++)dt+='<i'+(j<x.f?' class="on"':'')+'></i>';return'<button class="c dc" data-a="go" data-day="'+k+'">'+ic(ICO[k]).replace('class="i"','class="i gh"')+(MUS[k]?'<span class="dmus" aria-hidden="true">'+MUS[k]+'</span>':'')+'<h2>'+DAYS[k]+'</h2><p class="mut tn">'+x.n+' ejercicios · '+x.d+'/'+x.t+' series</p><span class="dts" aria-hidden="true">'+dt+'</span>'+ring(x.p,84)+'</button>'}).join('');
 cards+=mineCard();
-return'<section class="v"><div class="hd"><h1>Mi rutina</h1><p>'+greet()+' · '+esc(today)+'</p></div><div class="c hero hh" data-day="'+day+'">'+PLT+(MUS[day]?'<span class="hmus" aria-hidden="true">'+MUS[day]+'</span>':'')+hero+'<button class="go" data-a="cur-go"><span>'+(s?'Continuar':(state.last||lh?'Continuar · ':'Empezar · ')+DAYS[day])+'</span>'+ic('arrow')+'</button></div>'+
+return'<section class="v"><div class="hd"><h1>Mi rutina</h1><p>'+greet()+' · '+esc(today)+'</p></div><div class="c hero hh" data-day="'+day+'"'+(nx?' data-ej="'+esc(nx.name)+'" data-ejs="Serie '+Math.min(nxs,nx.sets.length)+' de '+nx.sets.length+'"':'')+'>'+PLT+(MUS[day]?'<span class="hmus" aria-hidden="true">'+MUS[day]+'</span>':'')+hero+'<button class="go" data-a="cur-go"><span>'+(s?'Continuar':(state.last||lh?'Continuar · ':'Empezar · ')+DAYS[day])+'</span>'+ic('arrow')+'</button></div>'+
 '<div class="stats" style="margin-bottom:14px"><div><b class="tn">'+h.length+'</b><span>Entrenos</span></div><div><b class="tn">'+tot+'</b><span>Series totales</span></div><div><b class="tn">'+(ds('pecho').n+ds('pierna').n+ds('espalda').n+ds('mine').n)+'</b><span>Ejercicios</span></div></div>'+cards+
 '<div class="ql"><a class="b g" href="#historial">'+ic('hist')+'Historial</a><a class="b g" href="#progreso">'+ic('prog')+'Progreso</a><a class="b g" href="#ajustes">'+ic('gear')+'Ajustes</a></div></section>'}
 function sessV(day){var s=state.session,d=ds(day);
@@ -562,10 +563,10 @@ LP.raf=requestAnimationFrame(paso)}
 function lpFree(){LP.tok++;if(LP.cu){try{URL.revokeObjectURL(LP.cu)}catch(e){}LP.cu=''}LP.items=[];LP.i=0;LP.h=[];LP.err=0;if(LP.a){LP.a.pause();LP.a.removeAttribute('src');try{LP.a.load()}catch(e){}}}
 function lpIcon(){var on=!!LP.a&&!LP.a.paused,x=$('lpX');if(x)x.classList.toggle('on',on);$('mp3').classList.toggle('suena',on);if(on)lpViz();document.querySelectorAll('[data-a="lp-play"]').forEach(function(b){b.innerHTML=ic(on?'pause':'play');b.setAttribute('aria-label',on?'Pausar':'Reproducir')})}
 function lpTick(){var a=LP.a,r=$('lpR'),d;if(!a||!r||LP.seek)return;d=a.duration;r.value=d&&isFinite(d)?Math.round(a.currentTime/d*1000):0;r.style.setProperty('--p',r.value/10+'%');$('lpC').textContent=mmss(a.currentTime);$('lpD').textContent=d&&isFinite(d)?mmss(d):'00:00'}
-function lpPlay(){var t0=LP.items[LP.i];if(t0&&t0.u&&LP.an){LP.a.pause();LP.a.removeAttribute('src');LP.a=null;LP.an=null}
-var a=lpAudio(),t=LP.items[LP.i],tk=++LP.tok,go;if(!t)return;if($('lpCv'))$('lpCv').src=t.c||'alefit/arte/logo.webp';a.loop=state.mus.rep===2;
+function lpPlay(){var t0=LP.items[LP.i];if(t0&&t0.u&&!t0.lo&&LP.an){LP.a.pause();LP.a.removeAttribute('src');LP.a=null;LP.an=null}
+var a=lpAudio(),t=LP.items[LP.i],tk=++LP.tok,go;if(!t)return;if($('lpCv')){$('lpCv').onerror=function(){this.onerror=null;this.src='alefit/arte/logo.webp'};$('lpCv').src=t.c||'alefit/arte/logo.webp'}a.loop=state.mus.rep===2;
 if($('lpT')){$('lpT').textContent=t.n;$('lpS').textContent=(LP.i+1)+' / '+LP.items.length}$('mp3T').textContent=t.n;
-go=function(u){if(tk!==LP.tok)return;if(/^blob:/.test(u))lpAn(a);a.src=u;var p=a.play();if(p&&p.catch)p.catch(function(){lpIcon()});lpIcon();lpTick();lpMark()};
+go=function(u){if(tk!==LP.tok)return;if(/^blob:/.test(u)||t.lo)lpAn(a);a.src=u;var p=a.play();if(p&&p.catch)p.catch(function(){lpIcon()});lpIcon();lpTick();lpMark()};
 if(LP.cu){try{URL.revokeObjectURL(LP.cu)}catch(e){}LP.cu=''}
 if(t.u)go(t.u);else(t.f?Promise.resolve(t.f):lbFile(t.h)).then(function(f){if(tk!==LP.tok)return;LP.cu=URL.createObjectURL(f);go(LP.cu)}).catch(function(){toast('No se pudo abrir «'+t.n+'». Toca «Permitir y analizar» para reconectar tu música')});
 try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.n,artist:t.a||'Mi Rutina',album:t.al||'Mi música',artwork:t.c?[{src:t.c,sizes:'72x72',type:'image/jpeg'}]:[]})}catch(e){}}
@@ -626,11 +627,25 @@ muBusy(false,'🔒 Solo lectura · tus archivos nunca salen de tu dispositivo');
 if(!LIB.tr.length){toast('No encontré audio compatible');return}
 LIB.tr.sort(lbCmp);lbSave();if(q){if(nw)toast(nw+' canciones nuevas encontradas');muLibPaint();return}muSt(true,'✓ Listo · '+LIB.tr.length+' canciones','Encontré y reconocí tu música. Ya puedes reproducirla.');toast(nw+' nuevas'+(rl?' · '+rl+' reconectadas':'')+' · '+LIB.tr.length+' en tu biblioteca');if(!$('dlg').hidden)lbPaint();muLibPaint()}
 function lbPick(){var f=function(){if(!$('muF'))paintM();$('muF').click()};if(window.showOpenFilePicker){window.showOpenFilePicker({multiple:true,id:'musica',startIn:'music',types:[{description:'Audio',accept:{'audio/*':Object.keys(AMIME).map(function(x){return'.'+x})}}]}).then(function(hs){return lbAdd(hs.map(function(h){return{h:h}}))}).catch(function(e){if(!e||e.name!=='AbortError')f()})}else f()}
-function lbItems(ids){var by={};LIB.tr.forEach(function(t){by[t.id]=t});return ids.map(function(i){return by[i]}).filter(Boolean).map(function(t){return{n:t.n,a:t.a,al:t.al,c:t.c,id:t.id,f:t.f,h:t.h}})}
-function lbPlay(ids,id,shf){var it=lbItems(ids).filter(function(x){return x.f||x.h}),ix=Math.max(0,it.findIndex(function(x){return x.id===id}));if(!it.length){toast('Toca «Permitir y analizar» para reconectar tu música','Reconectar',lbAuto);return}if(shf){state.mus.shf=true;save();ix=Math.floor(Math.random()*it.length)}lpStart(it,true);LP.i=ix;lpPlay();$('dlg').hidden=true;$('msheet').hidden=true}
+function lbItems(ids){var by={};LIB.tr.forEach(function(t){by[t.id]=t});return ids.map(function(i){return by[i]}).filter(Boolean).map(function(t){return{n:t.n,a:t.a,al:t.al,c:t.c,id:t.id,f:t.f,h:t.h,u:t.u,lo:t.lo}})}
+/* App de Android: lee directamente la biblioteca de música del teléfono (plugin nativo «Musica», solo lectura) */
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.lb-p'))t.remove()},true);
+var NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function natU(u){try{return window.Capacitor.convertFileSrc(u)}catch(e){return u}}
+async function natScan(){var M=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Musica,r,L;if(!M)return;
+muSt(true,'Buscando tu música…','Estoy revisando todas las canciones guardadas en tu teléfono.');muBusy(true,'Analizando tu música…');
+try{r=await M.canciones();L=(r&&r.canciones)||[];await lbLoad();
+LIB.tr=L.map(function(x){return{id:x.id,k:x.id,n:String(x.n||'Canción').slice(0,90),a:String(x.a||'').slice(0,60),al:String(x.al||'').slice(0,60),c:x.cov?natU(x.cov):'',u:natU(x.uri),lo:1,v:2}});
+LIB.tr.sort(lbCmp);lbSave();muBusy(false,MUEND);
+if(L.length)muSt(true,'✓ Listo · '+L.length+(L.length===1?' canción':' canciones'),'Encontré toda la música de tu teléfono. Toca una para escucharla.');
+else muSt(null,'No encontré canciones','Pasa música al teléfono (por ejemplo a la carpeta Música o Descargas) y vuelve a abrir esta pantalla.');
+muLibPaint();if($('dlg')&&!$('dlg').hidden&&typeof lbPaint==='function')lbPaint()}
+catch(e){muBusy(false,MUEND);muSt(false,'Falta el permiso','Toca «Permitir y analizar» y acepta «Música y audio». Si ya no aparece la pregunta, actívalo en Ajustes › Aplicaciones › Mi Rutina › Permisos.')}}
+
+function lbPlay(ids,id,shf){var it=lbItems(ids).filter(function(x){return x.f||x.h||x.u}),ix=Math.max(0,it.findIndex(function(x){return x.id===id}));if(!it.length){toast('Toca «Permitir y analizar» para reconectar tu música','Reconectar',lbAuto);return}if(shf){state.mus.shf=true;save();ix=Math.floor(Math.random()*it.length)}lpStart(it,true);LP.i=ix;lpPlay();$('dlg').hidden=true;$('msheet').hidden=true}
 function lbVis(){var q=mkN(LIB.q||'');return LIB.tr.filter(function(t){return!q||mkN(t.n+' '+t.a+' '+t.al).indexOf(q)>=0})}
 function lbPl(id){return LIB.pl.find(function(p){return p.id===id})}
-function lbRow(t,x){return'<div class="lb-r"><button type="button" class="lb-p" data-a="lb-play" data-i="'+t.id+'">'+(t.c?'<img src="'+t.c+'" alt="">':'<span class="lb-n">'+ic('note')+'</span>')+'<span><b>'+esc(t.n)+'</b><small>'+esc(t.a||'Artista desconocido')+(t.al?' · '+esc(t.al):'')+(t.f||t.h?'':' · sin conectar')+'</small></span></button>'+x+'</div>'}
+function lbRow(t,x){return'<div class="lb-r"><button type="button" class="lb-p" data-a="lb-play" data-i="'+t.id+'">'+(t.c?'<img src="'+t.c+'" alt="">':'<span class="lb-n">'+ic('note')+'</span>')+'<span><b>'+esc(t.n)+'</b><small>'+esc(t.a||'Artista desconocido')+(t.al?' · '+esc(t.al):'')+(t.f||t.h||t.u?'':' · sin conectar')+'</small></span></button>'+x+'</div>'}
 function lbRows(){var v=LIB.v,by={},L,n=0,h='';LIB.tr.forEach(function(t){by[t.id]=t});
 if(v.indexOf('pl:')===0){var p=lbPl(v.slice(3));p.t.forEach(function(id,k){if(by[id])h+=lbRow(by[id],(k?'<button type="button" class="lb-b" data-a="lb-up" data-i="'+id+'" aria-label="Subir">'+ic('up')+'</button>':'')+'<button type="button" class="lb-b" data-a="lb-rm" data-i="'+id+'" aria-label="Quitar de la playlist">'+ic('x')+'</button>')});return h||'<p class="mut" style="padding:10px">Playlist vacía. Añade canciones con «+» desde Canciones.</p>'}
 L=lbVis();L.slice(0,300).forEach(function(t){h+=lbRow(t,'<button type="button" class="lb-b" data-a="lb-add" data-i="'+t.id+'" aria-label="Añadir a una playlist">'+ic('plus')+'</button>')});
@@ -684,12 +699,12 @@ function dirsGet(){return libDB().then(function(d){return new Promise(function(r
 async function dirsAdd(h){var ds=await dirsGet(),i;for(i=0;i<ds.length;i++){try{if(await ds[i].isSameEntry(h))return}catch(e){}}ds.push(h);return libDB().then(function(d){return new Promise(function(r){var t=d.transaction('h','readwrite');t.objectStore('h').put(ds,'dirs');t.oncomplete=t.onerror=function(){r()}})}).catch(function(){})}
 async function dirsScan(ds){var o={items:[],bad:0},i;for(i=0;i<ds.length;i++){try{await scanDir(ds[i],o,0)}catch(e){}}return o.items.map(function(x){return{h:x.h}})}
 /* al abrir Música: si el permiso de las carpetas sigue concedido, busca canciones nuevas sin tocar nada */
-async function lbBoot(){if(LIB.bt)return;LIB.bt=true;try{await lbLoad();muSt();var ds=await dirsGet(),ok=[],i;for(i=0;i<ds.length;i++){if(ds[i].queryPermission&&await ds[i].queryPermission({mode:'read'})==='granted')ok.push(ds[i])}
+async function lbBoot(){if(LIB.bt)return;LIB.bt=true;try{await lbLoad();muSt();if(NAT){muLibPaint();await natScan();return}var ds=await dirsGet(),ok=[],i;for(i=0;i<ds.length;i++){if(ds[i].queryPermission&&await ds[i].queryPermission({mode:'read'})==='granted')ok.push(ds[i])}
 if(!ok.length)return;var es=await dirsScan(ok);if(es.length)await lbAdd(es,true)}catch(e){}}
 /* «Permitir y analizar»: prueba todas las vías, de la más automática a la más manual */
 var MUEND='🔒 Solo lectura · tus archivos nunca salen de tu dispositivo';
 function lbFall(){var mob=/android|iphone|ipad|ipod/i.test(navigator.userAgent);muSt(null,'Elige tu música','En el selector abre «Audio», marca todas tus canciones y confirma. Así las analizo todas.');if(!mob&&!window.showOpenFilePicker&&$('muD')){$('muD').click();return}lbPick()}
-async function lbAuto(){var ds,ok=[],d,p,es,i;
+async function lbAuto(){var ds,ok=[],d,p,es,i;if(NAT){await natScan();return}
 if(!window.showDirectoryPicker){lbFall();return}
 try{await lbLoad();ds=await dirsGet();
 for(i=0;i<ds.length;i++){d=ds[i];p=d.queryPermission?await d.queryPermission({mode:'read'}):'granted';if(p!=='granted'&&d.requestPermission){try{p=await d.requestPermission({mode:'read'})}catch(e){p=''}}if(p==='granted')ok.push(d)}
@@ -698,7 +713,7 @@ d=await window.showDirectoryPicker({id:'musica',mode:'read',startIn:'music'});mu
 if(es.length){await lbAdd(es);return}
 muBusy(false,MUEND);toast('No encontré audio en «'+d.name+'»','Elegir audio',lbPick)}
 catch(e){muBusy(false,MUEND);if(e&&e.name==='AbortError'){muSt(null,'Permiso necesario','Toca «Permitir y analizar» y elige tu carpeta de música.');return}muSt(false,'Falta el permiso','Toca «Permitir y analizar» y acepta, o elige el audio a mano.');toast('Esa carpeta no se puede leer en este teléfono','Elegir audio',lbPick)}}
-async function lbMore(){var d,es;if(!window.showDirectoryPicker){lbFall();return}
+async function lbMore(){var d,es;if(NAT){await natScan();return}if(!window.showDirectoryPicker){lbFall();return}
 try{d=await window.showDirectoryPicker({id:'musica2',mode:'read',startIn:'music'});await lbLoad();await dirsAdd(d);muSt(true,'✓ Permiso concedido','Analizando «'+d.name+'»…');muBusy(true,'Analizando «'+d.name+'»…');es=await dirsScan([d]);if(es.length){await lbAdd(es);return}muBusy(false,MUEND);toast('No encontré audio en «'+d.name+'»')}
 catch(e){muBusy(false,MUEND);if(e&&e.name!=='AbortError')toast('Esa carpeta no se puede leer en este teléfono','Elegir audio',lbPick)}}
 function muLibPaint(){var s=$('muLs'),c=$('muLc'),n=LIB.tr.length,L,h='';if(!s)return;
@@ -707,7 +722,7 @@ if(L.length>200)h+='<p class="mut" style="padding:8px;margin:0">Mostrando 200 de
 if(c)c.textContent=n?n+(n===1?' canción':' canciones'):'';
 $('muLa').hidden=!n;$('muQ').hidden=!n;
 s.innerHTML=h||'<p class="mut" style="padding:10px;margin:0">'+(n?'Sin resultados':'Aquí aparecerá toda la música de tu teléfono cuando toques «Permitir y analizar».')+'</p>'}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="mu-song"]'),t;if(!b)return;t=LIB.tr.find(function(x){return x.id===b.dataset.i});if(t&&!t.f&&!t.h){toast('Reconecta tu música para reproducirla','Reconectar',lbAuto);return}lbPlay(lbVis().map(function(x){return x.id}),b.dataset.i)});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="mu-song"]'),t;if(!b)return;t=LIB.tr.find(function(x){return x.id===b.dataset.i});if(t&&!t.f&&!t.h&&!t.u){toast('Reconecta tu música para reproducirla','Reconectar',lbAuto);return}lbPlay(lbVis().map(function(x){return x.id}),b.dataset.i)});
 document.addEventListener('input',function(e){if(e.target.id==='muQ'){LIB.q=e.target.value;muLibPaint()}});
 function libDB(){return new Promise(function(res,rej){try{var r=indexedDB.open('mr-lib',2);r.onupgradeneeded=function(){['h','tr','pl'].forEach(function(n){if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n)})};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
 function libSet(h){return libDB().then(function(d){return new Promise(function(res){var t=d.transaction('h','readwrite');t.objectStore('h').put(h,'dir');t.oncomplete=function(){res()};t.onerror=function(){res()}})}).catch(function(){})}
@@ -1217,7 +1232,7 @@ document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d
 bInit();boot();
 function start(){paintT();route();tick();if(!SY)setInd('local');pull().then(mg)}
 /* actualizaciones: busca versión nueva al abrir, al volver a la app y cada 30 min; al llegar, recarga sola si la app está en segundo plano o avisa con un botón */
-if('serviceWorker' in navigator&&location.protocol!=='file:'){var SWR=null,SWN=false,SWP=false,SWT=0,swHad=!!navigator.serviceWorker.controller;
+if('serviceWorker' in navigator&&location.protocol!=='file:'&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){var SWR=null,SWN=false,SWP=false,SWT=0,swHad=!!navigator.serviceWorker.controller;
 function swChk(){if(SWR&&Date.now()-SWT>60000){SWT=Date.now();SWR.update().catch(function(){})}}
 function swGo(){if(SWN)return;SWN=true;location.reload()}
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHad){swHad=true;return}SWP=true;if(document.visibilityState==='hidden')swGo();else try{toast('Hay una versión nueva de Mi Rutina','Actualizar',swGo)}catch(e){swGo()}});

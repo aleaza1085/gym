@@ -384,3 +384,24 @@ body .v[data-day] .sub .mus.afcamh::before{display:none}
 .lp-b{width:52px;height:52px}
 .lp-b.lp-p{width:74px;height:74px}
 .lp>*{min-width:0}
+/* v61: AleFit de cuerpo entero en la cabecera del día, sin cortes */
+body .v[data-day] .sub:has(.afcamh){min-height:560px}
+body .v[data-day] .sub .mus.afcamh{top:10px;right:0;left:auto;width:min(70%,280px);height:390px;-webkit-mask-image:none;mask-image:none;overflow:visible}
+body .v[data-day] .sub .mus.afcamh .afchd{object-position:50% 0}
+body .v[data-day] .sub:has(.afcamh){min-height:618px}
+body .v[data-day] .sub .mus.afcamh{height:384px}
+/* v61: Continuar con AleFit en 3D haciendo el ejercicio que toca */
+.hero.hh.afnxh .hmus{display:none}
+.hero.hh.afnxh .hh-t>p,.hero.hh.afnxh .hh-top:has(.hh-d) .hh-t>p{max-width:none}
+.afnx{position:relative;z-index:1;display:flex;align-items:flex-end;gap:12px;margin:-4px 0 2px}
+.afnxv{position:relative;flex:none;width:min(52%,210px);aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#140b07;
+  box-shadow:0 0 0 2px rgba(5,5,5,.85),0 0 0 4px rgba(255,255,255,.18),0 18px 34px -12px rgba(0,0,0,.75)}
+.afnxv video{display:block;width:100%;height:100%;object-fit:cover}
+.afnxv::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -40px 40px -24px rgba(0,0,0,.55);pointer-events:none}
+.afnxl{display:grid;gap:4px;min-width:0;margin:0 0 6px;color:#050505}
+.afnxl small{font:700 12.5px var(--fb);letter-spacing:.04em;opacity:.7}
+.afnxl b{font:800 21px/1.05 var(--fn);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.afnxl span{font:600 14px var(--fb);opacity:.78}
+.hero.hh .afnxl{color:#fff}
+.hero.hh .afnxl small{color:#ffb347;opacity:1}
+.hero.hh .afnxl span{color:rgba(255,255,255,.72);opacity:1}

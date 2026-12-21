@@ -206,6 +206,14 @@ function cabeceras(){ /* AleFit entrenando en vivo en la cabecera de Pecho, Pier
     var aj=function(){var sb=m.closest('.sub,.hero'),t=sb.querySelector('h1,h2');if(!t)return;var a=m.getBoundingClientRect(),b=t.getBoundingClientRect(),c=sb.getBoundingClientRect();if(!a.height)return;var top=Math.min(0,c.top+10-a.top);v.style.top=top+'px';v.style.height=Math.max(96,b.top-a.top-top-2)+'px'};
     v.addEventListener('playing',function(){aj();m.classList.add('afvivo')},{once:true});m.appendChild(v);aj();addEventListener('resize',aj,{passive:true});
     if(io){var o=new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})});o.observe(m)}else v.play()})}
+function siguiente(){ /* Continuar: AleFit en 3D haciendo el ejercicio que toca */
+  var h=document.querySelector('#app .hero.hh[data-ej]');if(!h)return;var nm=h.dataset.ej,id=ejDe(nm),o=h.querySelector('.afnx');
+  if(o&&o.dataset.id===id)return;if(o)o.remove();if(!id){h.classList.remove('afnxh');return}
+  var w=document.createElement('div');w.className='afnx';w.dataset.id=id;w.setAttribute('aria-hidden','true');
+  w.innerHTML='<div class="afnxv"><video muted loop playsinline preload="metadata" poster="'+D+id+'.webp"></video></div><p class="afnxl"><small>Sigue</small><b>'+esc(nm)+'</b><span>'+esc(h.dataset.ejs||'')+'</span></p>';
+  var v=w.querySelector('video');v.muted=true;v.setAttribute('playsinline','');h.classList.add('afnxh');h.insertBefore(w,h.querySelector('.hh-top'));
+  if(quieto)return;v.src=D+id+'.mp4';var pl=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};
+  if('IntersectionObserver' in window){new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting)pl();else v.pause()})}).observe(w)}else pl()}
 function tarjetas(){ /* inicio: AleFit levantándose la camiseta en las tarjetas de Pecho, Pierna y Espalda, con la zona que se trabaja en naranja */
   document.querySelectorAll('#app .dc[data-day=pecho] .dmus,#app .dc[data-day=pierna] .dmus,#app .dc[data-day=espalda] .dmus').forEach(function(m){
     if(m.classList.contains('afcam'))return;var d=m.closest('.dc').dataset.day;m.classList.add('afcam');
@@ -263,7 +271,7 @@ function vistas(){
   document.querySelectorAll('#app .v > .sub').forEach(function(sb){var h=sb.querySelector('h1'),k=h&&h.textContent.trim(),a=VART[k];if(!a||(sb.nextElementSibling&&sb.nextElementSibling.classList.contains('afsaw')))return;
     var f=document.createElement('div');f.className='afsaw afsa-'+(k==='Logros'?'log':'cal');f.innerHTML='<img class="afsa" src="alefit/'+a[0]+'.webp" alt="'+a[1]+'" decoding="async">';sb.parentNode.insertBefore(f,sb.nextSibling)});
   var mh=document.querySelector('#msB .mu-here');if(mh&&!mh.querySelector('.afmus')){var m=document.createElement('img');m.className='afmus';m.src='alefit/arte/musica.webp';m.alt='AleFit escuchando música';m.decoding='async';mh.insertBefore(m,mh.firstChild);mh.classList.add('afmuh')}}
-function repasa(){pend=false;vistas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();inicio();tarjetas();cartelitos()}
+function repasa(){pend=false;vistas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos()}
 function luego(){if(!pend){pend=true;setTimeout(function(){if(pend)repasa()},40)}}
 
 /* ---------- eventos ---------- */
