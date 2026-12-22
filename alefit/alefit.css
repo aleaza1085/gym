@@ -439,26 +439,114 @@ body .v[data-day] .sub:has(.afcamh) .sub-n{position:relative;z-index:2;max-width
 .dial.done .afdes .afd2{opacity:1;transform:none}
 @keyframes afresp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,.985)}}
 @media (prefers-reduced-motion:reduce){.dial .afdes .afd1{animation:none}}
-/* v62 AleFit crece contigo (Logros) */
-.afcre{position:relative;display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:end;gap:6px 12px;padding:16px 16px 14px;overflow:hidden;
-  background:radial-gradient(70% 80% at 22% 40%,rgba(255,150,40,.28),transparent 70%),linear-gradient(160deg,#2a1a0c,#120b06);border:1px solid rgba(255,190,90,.35)}
-.afcri{width:100%;height:auto;max-height:260px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
-.afcrt{display:grid;gap:5px;align-content:end;min-width:0;padding-bottom:6px}
-.afcrt>b{font:900 38px/.9 var(--fd);text-transform:uppercase;color:#ffcf7a;letter-spacing:.01em}
-.afcrn{font:700 13px var(--fb);color:#ffb347}
-.afcrt p{margin:0;font-size:14px;line-height:1.35}
-.afcrt .bar{margin-top:4px}
-.afcrl{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
-.afcrl span{display:grid;justify-items:center;gap:2px;padding:6px 0 4px;border-radius:14px;background:rgba(255,255,255,.04)}
-.afcrl img{width:auto;height:52px;filter:brightness(0) opacity(.35)}
-.afcrl .ya img{filter:none;opacity:.7}
-.afcrl .hoy{background:rgba(255,170,60,.16);box-shadow:inset 0 0 0 1px rgba(255,190,90,.6)}
-.afcrl .hoy img{filter:none}
-.afcrl small{font:700 11px var(--fb);color:var(--mut)}
-/* v65 AleFit crece contigo: 4 niveles, con globo diciendo el tiempo */
-.afcrv{position:relative;display:grid;justify-items:center;align-self:end}
-.afcrg{position:relative;z-index:1;margin:0 0 6px;padding:7px 10px;border-radius:14px 14px 14px 4px;background:#fff6e6;color:#2a1607;font:600 12.5px/1.25 var(--fb);text-align:center;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
-.afcrg b{font-weight:800;color:#b34700}
-.afcrg::after{content:"";position:absolute;left:22px;bottom:-7px;border:7px solid transparent;border-top-color:#fff6e6;border-bottom:0}
-.afcrl{grid-template-columns:repeat(4,1fr)}
-.afcrl img{height:56px}
+/* ==== v67 Logros: el escenario de AleFit, un nivel cada 3 meses ==== */
+.nv{--nv:#ffb347;position:relative;overflow:hidden;margin:0 0 16px;padding:18px 14px 16px;border-radius:28px;border:1px solid color-mix(in srgb,var(--nv) 55%,transparent);
+  background:radial-gradient(75% 46% at 50% 44%,color-mix(in srgb,var(--nv) 42%,transparent),transparent 72%),linear-gradient(180deg,#24140a,#0e0805 78%)}
+.nv-t{position:relative;z-index:2;text-align:center}
+.nv-t p{margin:0;font-size:15px;color:#f2dcc4}
+.nv-t p b{color:#fff}
+.nv-t h2{margin:4px 0 0;font:900 min(62px,calc((min(100vw,508px) - 64px)/var(--l,9)*2))/.88 var(--fd);text-transform:uppercase;color:var(--nv);background:none;-webkit-text-fill-color:currentColor}
+.nv-e{position:relative;display:grid;justify-items:center;margin-top:4px}
+.nv-i{position:relative;z-index:1;display:block;height:min(360px,88vw);width:auto;margin-bottom:6px;filter:drop-shadow(0 0 1px rgba(255,220,170,.55)) drop-shadow(0 12px 14px rgba(0,0,0,.55))}
+.nv-r{position:absolute;left:50%;top:44%;width:620px;height:620px;margin:-310px;border-radius:50%;opacity:.5;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--nv) 34%,transparent) 0 9deg,transparent 9deg 20deg);
+  -webkit-mask:radial-gradient(closest-side,#000 12%,transparent 74%);mask:radial-gradient(closest-side,#000 12%,transparent 74%);animation:afgira 70s linear infinite}
+.nv-p{position:absolute;left:50%;bottom:0;width:min(270px,72%);height:34px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--nv) 80%,#fff 0%),transparent)}
+.nv-n{position:relative;z-index:2;margin-top:-20px;padding:7px 16px;border-radius:99px;font:800 15px var(--fb);color:#1a0d04;background:var(--nv)}
+.nv-d{position:relative;z-index:2;max-width:32ch;margin:10px auto 0;text-align:center;font-size:15px;line-height:1.4;color:#f2dcc4;text-wrap:balance}
+.nv.falta .nv-i{filter:saturate(.55) brightness(.72) drop-shadow(0 12px 14px rgba(0,0,0,.55))}
+.nv-l{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.nv-l button{position:relative;display:grid;justify-items:center;align-content:end;gap:5px;min-height:86px;min-width:0;padding:8px 0 9px;overflow:hidden;border-radius:16px;color:#d9c3ab;background:rgba(255,255,255,.05);border:1.5px solid transparent;transition:transform .16s ease-out}
+.nv-l button:active{transform:scale(.96)}
+.nv-l img{height:52px;width:auto;max-width:none}
+.nv-l b{font:700 13px/1 var(--fb);white-space:nowrap}
+.nv-l .no img{filter:grayscale(1) brightness(.5)}
+.nv-l .hoy{color:#fff;background:color-mix(in srgb,var(--nv) 24%,transparent)}
+.nv-l .ve{border-color:var(--nv);color:#fff}
+.nv-l button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nv-b{position:relative;z-index:2;margin-top:14px}
+.nv-b p{margin:9px 0 0;text-align:center;font-size:15px;color:#f2dcc4}
+.nv-b p b{color:#fff}
+.nv.cambia .nv-i{animation:nvsube .42s cubic-bezier(.2,.9,.25,1)}
+@keyframes nvsube{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+/* medallas: las que faltan se leen bien, con su bronce apagado */
+.bd small{font-size:13px;line-height:1.25}
+.bd:not(.on) b{opacity:1;color:#e4d3c1}
+.bd:not(.on) small{color:#b9a590}
+.bdg.pr .bd:not(.on){opacity:1;background:linear-gradient(180deg,#21150d,#120b07);border-color:rgba(255,170,80,.2)}
+.bd:not(.on) .bdm img{filter:sepia(.55) saturate(.75) brightness(.62)}
+.bd:not(.on) .pg{background:#080503;height:6px}
+.bdg .nada{grid-column:1/-1}
+/* ==== v67 AleFit en todas las pantallas ==== */
+.dice{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:100%;align-items:center;gap:4px;height:104px;margin:0 0 12px;overflow:hidden}
+.dice img{align-self:start;justify-self:center;height:176px;width:auto;max-width:none;filter:drop-shadow(0 0 1px rgba(255,220,170,.5))}
+.dice p{position:relative;margin:0;padding:12px 15px;border-radius:18px;font-size:15px;line-height:1.35;color:#2a1607;background:#fff1dc;text-wrap:pretty}
+.dice p b{color:#a63f00}
+.dice p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff1dc;border-left:0}
+.empty .afpo{height:170px;width:auto;margin-bottom:4px;filter:drop-shadow(0 0 1px rgba(255,220,170,.5)) drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.nada{display:grid;justify-items:center;gap:8px;padding:14px 12px 16px;text-align:center}
+.nada img{height:92px;width:auto;filter:drop-shadow(0 0 1px rgba(255,220,170,.5))}
+.nada p{margin:0;max-width:32ch;font-size:15px;line-height:1.35;color:#d9c3ab;text-wrap:balance}
+.sinp{font-size:.62em;color:#cfe6ee;-webkit-text-fill-color:#cfe6ee}
+.hdaf{padding-right:120px;overflow:hidden}
+.hdaf .hdpo{position:absolute;right:4px;top:26px;height:210px;width:auto;filter:drop-shadow(0 0 1px rgba(255,220,170,.5))}
+.dlaf{display:block;height:110px;width:auto;margin:-2px auto -4px;filter:drop-shadow(0 0 1px rgba(255,220,170,.5)) drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.afl0 img,.mkem img{display:block;height:116px;width:auto;margin:0 auto 10px}
+.auaf{position:absolute;right:4px;bottom:-58px;z-index:1;height:150px;width:auto;filter:drop-shadow(0 0 1px rgba(255,220,170,.5)) drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.flash .flaf{height:min(260px,34vh);width:auto;margin:0 auto -6px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35));animation:afbaila 1s ease-in-out infinite}
+.ts .tsaf{flex:none;width:34px;height:34px;margin:-4px 0 -4px -6px;border-radius:50%;object-fit:cover}
+.spl-af{position:relative;width:104px;height:104px;border-radius:50%;animation:splaf .7s .15s cubic-bezier(.2,.9,.25,1) both}
+@keyframes splaf{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+/* ==== v67 reproductor ==== */
+.mp3-hd{gap:4px}
+.mp3-af{flex:none;width:38px;height:38px;margin-left:-6px;border-radius:50%}
+.mp3.suena .mp3-af{animation:afbaila 1s ease-in-out infinite}
+.mp3-s{width:44px;height:44px}
+.mp3.max .mp3-hd b{font-size:15px;letter-spacing:.03em}
+.mp3.loc.max .mp3-hd b{visibility:hidden}
+.lp-hd2 .lp-tt b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:22px;line-height:1.08;letter-spacing:.02em}
+.lp .lp-sm,.lp .lp-lsb{width:46px;height:46px}
+.lp-ct{gap:2px}
+.mp3.loc:not(.suena) .lp-ale{animation:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6)) saturate(.7) brightness(.8)}
+.lp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lp-tabs button{min-height:44px;border-radius:14px;font:700 15px var(--fb);color:#d9c3ab;background:rgba(255,255,255,.05)}
+.lp-tabs button.on{color:#1d0f05;background:#ffb347}
+.lp-q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px}
+.lp-q .lp-i{width:100%;min-height:50px;min-width:0}
+.lp-q .lp-i em{min-width:22px}
+.lp-i b small{display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;font:500 13px var(--fb);color:#b9a590}
+.lp-qb{display:grid;place-items:center;width:44px;height:48px;border-radius:12px;color:#ffcf8a}
+.lp-qb .i{width:20px;height:20px}
+.lp-qb:disabled{opacity:.25}
+.lp-qb:active:not(:disabled){transform:scale(.94)}
+.lp-up{display:grid;transform:rotate(180deg)}
+.lp-mas{margin:0;padding:8px 10px;font-size:14px;color:#b9a590}
+.lp-l{max-height:none;overflow:visible}
+/* con la lista abierta el disco se encoge para dejarle sitio a las canciones */
+.lp.lista .lp-art{height:84px}
+.lp.lista .lp-disc{width:92px;height:92px;transform:none;margin-right:-16px}.lp.lista .lp-disc img{width:40px;height:40px}
+.lp.lista .lp-ale{height:100px;margin-bottom:-14px}
+.mp3.max:has(.lp.lista) .mp3-wh{display:none}
+.mp3.loc.max:has(.lp.lista) .mp3-scr{max-height:min(calc(100vh - 230px),620px)}
+.lp-tabs button:focus-visible,.lp-qb:focus-visible,.lp-i:focus-visible,.mp3-s:focus-visible{outline:2px solid #ffcf8a;outline-offset:2px}
+/* minimizado: una barra a todo el ancho con anterior, pausa y siguiente; los botones flotantes suben */
+.mp3.min,.mp3.loc.min{left:50%;transform:translateX(-50%);width:min(calc(var(--col) - 24px),calc(100% - 24px));bottom:calc(var(--nav) + 22px + env(safe-area-inset-bottom,0px))}
+.mp3.min .mp3-b{height:64px;border-radius:22px;overflow:hidden}
+.mp3.min .mp3-hd{height:52px;border-radius:17px;gap:0;padding:0 2px 0 12px}
+.mp3.min .mp3-hd b{margin:0 6px 0 8px;font-size:16px;letter-spacing:.02em;text-transform:none;text-shadow:none}
+.mp3.loc.min .mp3-b::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:3px;border-radius:3px;background:#ffb347;transform:scaleX(var(--av,0));transform-origin:0 50%}
+.lp-mp .i{width:24px;height:24px}
+body.mpmin .fab{bottom:calc(var(--nav) + 98px + env(safe-area-inset-bottom,0px))}
+body.mpmin .mfab{display:none}
+body.mpmin .ts{bottom:calc(var(--nav) + 168px + env(safe-area-inset-bottom,0px))}
+.auhd p,.auhd+.au-tag{max-width:calc(100% - 128px)}
+/* en Logros nada tapa los niveles; si hay un descanso corriendo, el reloj se queda */
+body[data-p=logros] .mfab,body[data-p=logros] .fab:not(.run){display:none}
+/* tamaños que se leen y se tocan bien */
+.mp3-k small{font-size:13px;letter-spacing:.02em}
+.x,.mkc{min-width:44px;min-height:44px}
+/* pantallas bajas: el disco cede el sitio para que los controles se vean siempre */
+@media (max-height:740px){.mp3.loc.max .lp-art{height:104px}.mp3.loc.max .lp-disc{width:104px;height:104px;transform:none;margin-right:-18px}.mp3.loc.max .lp-disc img{width:44px;height:44px}.mp3.loc.max .lp-ale{height:112px;margin-bottom:-10px}.mp3.loc.max .mp3-scr{max-height:calc(100vh - 270px)}.mp3.loc.max .mp3-kb{width:44px;height:44px}}
+@media (max-width:389px){.mp3.loc.min [data-a=lp-prev]{display:none}}
+@media (max-width:339px){.mp3.loc.min [data-a=mp3-x]{display:none}}
+@media (max-width:359px){.nv-l b{font-size:12px}.dice{grid-template-columns:88px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.nv-r,.nv.cambia .nv-i,.mp3.suena .mp3-af,.flash .flaf,.spl-af{animation:none}}

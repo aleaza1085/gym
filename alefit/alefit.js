@@ -177,7 +177,7 @@ function biblioteca(){
   '<label class="afls">'+IC.buscar+'<input type="search" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio" autocomplete="off" enterkeyhint="search"></label>'+
   '<nav class="aflc" aria-label="Grupos musculares">'+GR.map(function(g,i){return'<a href="#afg'+i+'" data-af="grupo">'+g[0]+'</a>'}).join('')+'</nav><div class="aflb">';
   GR.forEach(function(g,i){h+='<section class="aflg" id="afg'+i+'" data-g="'+nrm(g[0])+'"><h3>'+g[0]+' <span>'+g[1].length+'</span></h3><div class="aflr">'+g[1].map(tarjeta).join('')+'</div></section>'});
-  h+='<p class="afl0" hidden>No hay ningún ejercicio con ese nombre. Prueba con el músculo, por ejemplo «hombro».</p></div></div>';
+  h+='<p class="afl0" hidden><img src="alefit/pose/duda.webp" alt="" height="110" loading="lazy">No hay ningún ejercicio con ese nombre. Prueba con el músculo, por ejemplo «hombro».</p></div></div>';
   var c=capa('afl',h,'Técnica con AleFit'),q=c.querySelector('input');
   q.addEventListener('input',function(){var t=nrm(q.value),n=0;c.querySelectorAll('.aflg').forEach(function(s){var g=s.dataset.g.indexOf(t)>-1,k=0;s.querySelectorAll('.aflt').forEach(function(b){var ok=!t||g||nrm(T[b.dataset.id]).indexOf(t)>-1;b.hidden=!ok;if(ok)k++});s.hidden=!k;n+=k});c.querySelector('.afl0').hidden=!!n})}
 
@@ -266,12 +266,16 @@ function emojis(r){if(!r)return;var w=document.createTreeWalker(r,NodeFilter.SHO
   L.forEach(function(t){var f=document.createDocumentFragment(),x=t.nodeValue,i=0,m;ERX.lastIndex=0;while((m=ERX.exec(x))){if(m.index>i)f.appendChild(document.createTextNode(x.slice(i,m.index)));var im=document.createElement('img');im.className='afe';im.src='alefit/'+EMO[m[1]]+'.webp';im.alt=m[1];im.draggable=false;im.decoding='async';f.appendChild(im);i=m.index+m[0].length}if(i<x.length)f.appendChild(document.createTextNode(x.slice(i)));t.parentNode.replaceChild(f,t)})}
 function todosEmojis(){['app','dlg','ts','msB','sheet','auth'].forEach(function(k){emojis(document.getElementById(k))})}
 /* ---------- arte de AleFit en Calendario, Logros y Música ---------- */
-var VART={'Calendario':['arte/calendario','AleFit marcando su calendario'],'Logros':['logros/3','AleFit con su trofeo']};
+var VART={'Calendario':['arte/calendario','AleFit marcando su calendario']};
 function vistas(){
   document.querySelectorAll('#app .v > .sub').forEach(function(sb){var h=sb.querySelector('h1'),k=h&&h.textContent.trim(),a=VART[k];if(!a||(sb.nextElementSibling&&sb.nextElementSibling.classList.contains('afsaw')))return;
     var f=document.createElement('div');f.className='afsaw afsa-'+(k==='Logros'?'log':'cal');f.innerHTML='<img class="afsa" src="alefit/'+a[0]+'.webp" alt="'+a[1]+'" decoding="async">';sb.parentNode.insertBefore(f,sb.nextSibling)});
   var mh=document.querySelector('#msB .mu-here');if(mh&&!mh.querySelector('.afmus')){var m=document.createElement('img');m.className='afmus';m.src='alefit/arte/musica.webp';m.alt='AleFit escuchando música';m.decoding='async';mh.insertBefore(m,mh.firstChild);mh.classList.add('afmuh')}}
-function repasa(){pend=false;vistas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos();if(!subio&&window.afSube&&document.querySelector('#app .v')){subio=true;try{afSube()}catch(e){}}}
+/* ventanas: AleFit asoma al lado del título, con la cara que pide cada caso */
+function ventanas(){var p=document.getElementById('dlgB');if(!p||p.parentNode.hidden)return;var h=p.querySelector('h2');if(!h||p.querySelector('.dlaf,.bde,.mkdt,.afd,.lb-l'))return;
+  var t=h.textContent,g=/descartar|borrar|vaciar|importar|nube/i.test(t)?'alerta':/finalizar/i.test(t)?'celebra':/contraseña/i.test(t)?'piensa':'saluda',i=document.createElement('img');
+  i.className='dlaf';i.src='alefit/pose/'+g+'.webp';i.alt='';i.height=110;i.decoding='async';p.insertBefore(i,p.firstChild)}
+function repasa(){pend=false;vistas();ventanas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos();if(!subio&&window.afSube&&document.querySelector('#app .v')){subio=true;try{afSube()}catch(e){}}}
 var subio=false;
 function luego(){if(!pend){pend=true;setTimeout(function(){if(pend)repasa()},40)}}
 
