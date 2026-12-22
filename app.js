@@ -9,7 +9,7 @@ var MUA={spotify:['Spotify','#1ed760','https://open.spotify.com/'],apple:['Apple
 function okMu(u){u=String(u||'').trim().slice(0,400);try{var x=new URL(u);if(x.protocol==='https:'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(x.hostname)&&!/^\d+(\.\d+){3}$/.test(x.hostname))return x.href}catch(e){}return''}
 var PKG=/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/i,AUD=/\.(mp3|m4a|aac|ogg|opus|wav|flac)(\?|#|$)/i;
 function normMus(m){m=m&&typeof m==='object'?m:{};var ap=(Array.isArray(m.apps)?m.apps:[]).slice(0,6).map(function(z){z=z&&typeof z==='object'?z:{};var p=String(z.p||'');return{n:String(z.n||'').slice(0,24),u:okMu(z.u),p:PKG.test(p)?p.slice(0,120):''}}).filter(function(z){return z.n&&(z.u||z.p)}),a=String(m.app||'');
-return{app:own(MUA,a)||(/^c\d$/.test(a)&&ap[+a.slice(1)])?a:'',rep:clamp(parseInt(m.rep,10)||0,0,2),shf:!!m.shf,url:okMu(m.url),apps:ap,list:(Array.isArray(m.list)?m.list:[]).slice(0,8).map(function(z){z=z&&typeof z==='object'?z:{};return{u:okMu(z.u),n:String(z.n||'').slice(0,40)}}).filter(function(z){return z.u})}}
+return{eq:/^(real|bajo|voz|orig)$/.test(m.eq)?m.eq:'real',nv:m.nv!==false,app:own(MUA,a)||(/^c\d$/.test(a)&&ap[+a.slice(1)])?a:'',rep:clamp(parseInt(m.rep,10)||0,0,2),shf:!!m.shf,url:okMu(m.url),apps:ap,list:(Array.isArray(m.list)?m.list:[]).slice(0,8).map(function(z){z=z&&typeof z==='object'?z:{};return{u:okMu(z.u),n:String(z.n||'').slice(0,40)}}).filter(function(z){return z.u})}}
 function appOf(k){var m=state&&state.mus,i,x;if(own(MUA,k))return MUA[k];i=/^c\d$/.test(k)?+k.slice(1):-1;x=m&&m.apps&&m.apps[i];return x?[x.n,'#c9ced6',x.u||'',x.p||'']:null}
 /* en Android abre la app instalada por su paquete (si no está, va a la tienda); en otros sistemas abre el enlace */
 function appUrl(A){var st=A[2]||(A[3]?'https://play.google.com/store/apps/details?id='+A[3]:'');if(A[3]&&/android/i.test(navigator.userAgent))return'intent://#Intent;package='+A[3]+';S.browser_fallback_url='+encodeURIComponent(st)+';end';return st}
@@ -82,7 +82,8 @@ function mkEx(d,n,i){var k=bset(d,n)||2,a=[];while(k-->0)a.push({w:'',r:'',p:'',
 function normEx(e){e=e&&typeof e==='object'?e:{};var s=[],i;if(Array.isArray(e.sets))s=e.sets.slice(0,15).map(function(x){x=x&&typeof x==='object'?x:{};return{w:sv(x.w),r:sv(x.r),p:pl(x.p),d:!!x.d}});else{var n=clamp(parseInt(e.sets,10)||2,1,15);for(i=0;i<n;i++)s.push({w:sv(e.weight),r:sv(e.reps),p:'',d:!!(e.done&&e.done[i])})}
 if(!s.length)s=[{w:'',r:'',d:false}];var o={id:sid(e.id),name:String(e.name||'Ejercicio').slice(0,60),rest:clamp(parseInt(e.rest,10)||0,0,600),notes:String(e.notes||'').slice(0,2000),mu:String(e.mu||'').replace(/[^a-z]/g,'').slice(0,12),wt:e.wt==='m'||e.wt==='c'?e.wt:'l',un:e.un==='u'?'u':'b',sets:s};i=parseInt(e.rs,10);if(i>0)o.rs=Math.min(i,6);return o}
 function normH(r){if(!r||typeof r!=='object'||!own(DAYS,r.day)||!Array.isArray(r.items))return null;var st=+r.start||+r.ts||Date.now();
-return{id:sid(r.id),day:r.day,start:st,end:+r.end||st,items:r.items.slice(0,80).map(function(i){i=i&&typeof i==='object'?i:{};var ss;if(Array.isArray(i.sets))ss=i.sets.slice(0,15).map(function(x){x=x&&typeof x==='object'?x:{};return{w:sv(x.w),r:sv(x.r),p:pl(x.p)}});else{ss=[];for(var k=0;k<Math.min(15,parseInt(i.done,10)||0);k++)ss.push({w:sv(i.weight),r:sv(i.reps)})}
+var hn=r.day==='mine'?mkClean(r.n):'';
+return{id:sid(r.id),day:r.day,n:hn,start:st,end:+r.end||st,items:r.items.slice(0,80).map(function(i){i=i&&typeof i==='object'?i:{};var ss;if(Array.isArray(i.sets))ss=i.sets.slice(0,15).map(function(x){x=x&&typeof x==='object'?x:{};return{w:sv(x.w),r:sv(x.r),p:pl(x.p)}});else{ss=[];for(var k=0;k<Math.min(15,parseInt(i.done,10)||0);k++)ss.push({w:sv(i.weight),r:sv(i.reps)})}
 return{name:String(i.name||'').slice(0,60),rest:clamp(+i.rest||0,0,600),notes:String(i.notes||'').slice(0,2000),wt:i.wt==='m'||i.wt==='c'?i.wt:'l',un:i.un==='u'?'u':'b',sets:ss}}).filter(function(i){return i.sets.length})}}
 function norm(s){s=s&&typeof s==='object'?s:{};var r0=s.routine||s.days||{},had=Array.isArray(r0.pecho),r={};
 ORDER.forEach(function(d){r[d]=Array.isArray(r0[d])?r0[d].slice(0,60).map(normEx):BASE[d].map(function(n,i){return mkEx(d,n,i)})});
@@ -195,8 +196,11 @@ function lastRec(d,name){var H=state.history,key=d+'|'+name,ref=H.length?H[H.len
 for(var i=H.length-1;i>=0;i--){var h=H[i];if(h.day!==d)continue;for(var j=0;j<h.items.length;j++)if(h.items[j].name===name)return LRM.m[key]={h:h,it:h.items[j]}}return LRM.m[key]=null}
 function prevV(d,ex){var r=lastRec(d,ex.name);return r?'Anterior · '+fd(r.h.start)+': '+r.it.sets.map(sd).join(' · '):'Sin registro anterior'}
 function sum(ex){var k=ex.sets.filter(function(s){return s.d}).length,nx=ex.sets.find(function(s){return!s.d});var vac=nx&&num(nx.w)===null&&num(nx.r)===null&&!nx.p,T=ex.sets.length;if(vac)return k?'Faltan '+(T-k)+' de '+T+' series':T+(T===1?' serie':' series')+' · sin empezar';return nx?'Siguiente '+wr(nx,ex)+' · faltan '+(ex.sets.length-k):'Completado · '+ex.sets.length+' series'}
-function snap(){return JSON.stringify({r:state.routine,s:state.session,l:state.last})}
-function restore(u){var o=JSON.parse(u);state.routine=o.r;state.session=o.s;state.last=o.l;save();route(true)}
+function snap(){return JSON.stringify({r:state.routine,s:state.session,l:state.last,m:state.x.mine,q:state.x.rs,d:state.x.pord})}
+function snapBack(u){var o=JSON.parse(u);state.routine=o.r;state.session=o.s;state.last=o.l;state.x.mine=o.m;state.x.rs=o.q;state.x.pord=o.d;DAYS.mine=o.m.n}
+/* nombre de un entreno del historial: las rutinas propias guardan el suyo */
+function hName(r){return r.n||(r.day==='mine'?'Mi rutina':DAYS[r.day])}
+function restore(u){snapBack(u);save();route(true)}
 
 var app=$('app');
 function ring(p,s){var C=2*Math.PI*18;return'<span class="rg" style="--s:'+s+'px" role="img" aria-label="'+p+' por ciento"><svg viewBox="0 0 44 44"><circle class="r0" cx="22" cy="22" r="18"/><circle class="r1" cx="22" cy="22" r="18" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/></svg><b class="tn">'+p+'</b></span>'}
@@ -214,11 +218,11 @@ var day=s?s.day:state.last?state.last.day:lh?lh.day:'pecho',d=ds(day),hero;
 var today=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
 var nx=(state.routine[day]||[]).find(function(e){return e.sets.some(function(z){return!z.d})})||(state.routine[day]||[])[0],nxs=nx?nx.sets.filter(function(z){return z.d}).length+1:0;
 if(s)hero='<div class="hh-top"><div class="hh-t"><p class="mut hh-live">Sesión en curso · '+DAYS[s.day]+'</p><div class="hh-clock tn" data-el>'+hms(Date.now()-s.start)+'</div><p class="mut tn">'+d.d+' de '+d.t+' series</p></div>'+ring(d.p,96)+'</div>';
-else hero='<div class="hh-top"><div class="hh-t"><h2 class="hh-d">'+DAYS[day]+'</h2><p class="mut">'+(lh?'Último día trabajado: '+DAYS[lh.day]+' · '+fd(lh.start,true):'Aún no has finalizado ningún entrenamiento')+'</p></div><span class="hh-ico" aria-hidden="true">'+ic(ICO[day])+'</span></div>';
+else hero='<div class="hh-top"><div class="hh-t"><h2 class="hh-d">'+DAYS[day]+'</h2><p class="mut">'+(lh?'Último día trabajado: '+esc(hName(lh))+' · '+fd(lh.start,true):'Aún no has finalizado ningún entrenamiento')+'</p></div><span class="hh-ico" aria-hidden="true">'+ic(ICO[day])+'</span></div>';
 var cards=ORDER.map(function(k){var x=ds(k);var dt='',j;for(j=0;j<x.n&&j<14;j++)dt+='<i'+(j<x.f?' class="on"':'')+'></i>';return'<button class="c dc" data-a="go" data-day="'+k+'">'+ic(ICO[k]).replace('class="i"','class="i gh"')+(MUS[k]?'<span class="dmus" aria-hidden="true">'+MUS[k]+'</span>':'')+'<h2>'+DAYS[k]+'</h2><p class="mut tn">'+x.n+' ejercicios · '+x.d+'/'+x.t+' series</p><span class="dts" aria-hidden="true">'+dt+'</span>'+ring(x.p,84)+'</button>'}).join('');
 cards+=mineCard();
 return'<section class="v"><div class="hd"><h1>Mi rutina</h1><p>'+greet()+' · '+esc(today)+'</p></div><div class="c hero hh" data-day="'+day+'"'+(nx?' data-ej="'+esc(nx.name)+'" data-ejs="Serie '+Math.min(nxs,nx.sets.length)+' de '+nx.sets.length+'"':'')+'>'+PLT+(MUS[day]?'<span class="hmus" aria-hidden="true">'+MUS[day]+'</span>':'')+hero+'<button class="go" data-a="cur-go"><span>'+(s?'Continuar':(state.last||lh?'Continuar · ':'Empezar · ')+DAYS[day])+'</span>'+ic('arrow')+'</button></div>'+
-'<div class="stats" style="margin-bottom:14px"><div><b class="tn">'+h.length+'</b><span>Entrenos</span></div><div><b class="tn">'+tot+'</b><span>Series totales</span></div><div><b class="tn">'+(ds('pecho').n+ds('pierna').n+ds('espalda').n+ds('mine').n)+'</b><span>Ejercicios</span></div></div>'+cards+
+'<div class="stats" style="margin-bottom:14px"><div><b class="tn">'+h.length+'</b><span>Entrenos</span></div><div><b class="tn">'+tot+'</b><span>Series totales</span></div><div><b class="tn">'+(ds('pecho').n+ds('pierna').n+ds('espalda').n+ds('mine').n+state.x.rs.reduce(function(t,q){return t+q.ex.length},0))+'</b><span>Ejercicios</span></div></div>'+cards+
 '<div class="ql"><a class="b g" href="#historial">'+ic('hist')+'Historial</a><a class="b g" href="#progreso">'+ic('prog')+'Progreso</a><a class="b g" href="#ajustes">'+ic('gear')+'Ajustes</a></div></section>'}
 function sessV(day){var s=state.session,d=ds(day);
 if(!s)return'<div class="c hero"><div><p>Sin sesión activa</p><p class="mut" style="font-size:14px">Al completar una serie la sesión empieza sola, o puedes iniciarla ahora.</p></div><button class="b w" data-a="start">'+ic('play')+'Iniciar sesión</button></div>';
@@ -354,11 +358,11 @@ return'<section class="v" data-day="'+day+'"><div class="sub">'+PLT+(MUS[day]?'<
 function histV(){var l=state.history.slice().reverse(),body;
 if(!l.length)body=empty('Aún no hay entrenamientos','Cuando finalices una sesión aparecerá aquí con su fecha, duración y series.','senala');
 else body=l.map(function(r){var n=0;r.items.forEach(function(i){n+=i.sets.length});var du=r.end>r.start?hms(r.end-r.start):'';
-return'<details class="c hs" data-day="'+r.day+'"><summary><span><b>'+DAYS[r.day]+'</b><br><span class="mut">'+fd(r.start,true)+' · '+ft(r.start)+'</span></span><span class="mut tn" style="text-align:right">'+n+' series'+(du?'<br>'+du:'')+'</span></summary><div class="hb">'+
+return'<details class="c hs" data-day="'+r.day+'"><summary><span><b>'+esc(hName(r))+'</b><br><span class="mut">'+fd(r.start,true)+' · '+ft(r.start)+'</span></span><span class="mut tn" style="text-align:right">'+n+' series'+(du?'<br>'+du:'')+'</span></summary><div class="hb">'+
 r.items.map(function(i){return'<div class="ln"><span>'+esc(i.name)+(i.un==='u'?' <small>· unilateral</small>':'')+(i.notes?'<br><small>'+esc(i.notes)+'</small>':'')+'</span><span class="tn">'+i.sets.map(sd).join(' · ')+'</span></div>'}).join('')+
 '<button class="b g w" style="margin-top:8px" data-a="delh" data-id="'+esc(r.id)+'">'+ic('trash')+'Eliminar registro</button></div></details>'}).join('');
-return'<section class="v">'+sub('Historial')+(l.length?dice('saluda','Llevas <b>'+l.length+'</b> '+(l.length===1?'entreno guardado':'entrenos guardados')+'. El último fue '+DAYS[l[0].day].toLowerCase()+', el '+fd(l[0].start)+'.'):'')+body+'</section>'}
-function progV(){var o={},keys=[],tot=0;state.history.forEach(function(r){r.items.forEach(function(i){tot+=i.sets.length;var k=r.day+'|'+i.name;if(!o[k]){o[k]=1;keys.push([k,DAYS[r.day]+' · '+i.name])}})});
+return'<section class="v">'+sub('Historial')+(l.length?dice('saluda','Llevas <b>'+l.length+'</b> '+(l.length===1?'entreno guardado':'entrenos guardados')+'. El último fue '+esc(l[0].day==='mine'?'«'+hName(l[0])+'»':DAYS[l[0].day].toLowerCase())+', el '+fd(l[0].start)+'.'):'')+body+'</section>'}
+function progV(){var o={},keys=[],tot=0;state.history.forEach(function(r){r.items.forEach(function(i){tot+=i.sets.length;var k=r.day+'|'+i.name;if(!o[k]){o[k]=1;keys.push([k,(r.day==='mine'?'Mis rutinas':DAYS[r.day])+' · '+i.name])}})});
 var t='<div class="stats" style="margin-bottom:12px"><div><b class="tn">'+state.history.length+'</b><span>Entrenos</span></div><div><b class="tn">'+tot+'</b><span>Series hechas</span></div><div><b class="tn">'+keys.length+'</b><span>Ejercicios</span></div></div>';
 if(!keys.length)return'<section class="v">'+sub('Progreso')+t+empty('Sin datos todavía','Finaliza al menos una sesión para ver tu evolución. Las gráficas necesitan dos sesiones del mismo ejercicio.','piensa')+'</section>';
 return'<section class="v">'+sub('Progreso')+dice('manos','Elige un ejercicio y te enseño cuánto has subido.')+t+'<div class="c pn2"><select id="pSel" aria-label="Ejercicio">'+keys.map(function(k){return'<option value="'+esc(k[0])+'">'+esc(k[1])+'</option>'}).join('')+'</select><div id="pOut"></div></div></section>'}
@@ -388,7 +392,7 @@ function route(keep){var h=(location.hash||'').slice(1);if(!(own(DAYS,h)||own({i
 if(own(DAYS,h)&&(!state.last||state.last.day!==h)){state.last={day:h}}
 var paint=function(){if(MKS)closeDlg();app.innerHTML=DAYS[h]?dayV(h):XV[h]?XV[h]():h==='historial'?histV():h==='progreso'?progV():h==='ajustes'?setV():homeV();
 if(!keep)entr();document.body.dataset.d=DAYS[h]?h:h==='crear'?'mine':'';document.body.dataset.p=h;paintNav();try{var tc=document.querySelector('meta[name=theme-color]'),dc={pecho:'#2a0d07',pierna:'#16210a',espalda:'#06202b',mine:'#1c0f2b'}[document.body.dataset.d]||'#06070a';if(tc)tc.setAttribute('content',dc)}catch(e){}if(h==='progreso')paintP();if(h==='inicio')homeX();
-var t=PF&&app.querySelector('[data-id="'+(window.CSS&&CSS.escape?CSS.escape(PF):PF)+'"]');if(t)t.scrollIntoView({block:'center'});else if(!keep)Promise.resolve().then(function(){window.scrollTo(0,0)});PF=null;updChip();wake();mkBarSync()};
+var t=PF&&app.querySelector('[data-id="'+(window.CSS&&CSS.escape?CSS.escape(PF):PF)+'"]');if(t)t.scrollIntoView({block:'center'});else if(!keep)Promise.resolve().then(function(){window.scrollTo(0,0)});PF=null;updChip();wake();mkBarSync();var mr=app.querySelector('.mkrs'),mo=mr&&mr.querySelector('.on');if(mo)mr.scrollLeft=Math.max(0,mo.offsetLeft-mr.offsetLeft-(mr.clientWidth-mo.offsetWidth)/2)};
 if(vt){var K=TABS.map(function(x){return x[0]});document.documentElement.style.setProperty('--vx',(K.indexOf(tabOf(h))>=K.indexOf(tabOf(was))?26:-26)+'px');try{document.startViewTransition(paint)}catch(e){paint()}}else paint()}
 function go(day,id){PF=id||null;if(location.hash==='#'+day)route();else location.hash=day}
 window.addEventListener('hashchange',function(){if(state&&ACC)route()});
@@ -444,7 +448,7 @@ function finInfo(s,items,b0,L0,pre){var b1=BD(),L1=lvl(b1),vol=0,sets=0,prs=[];i
 return{day:s.day,ms:Date.now()-s.start,sets:sets,vol:Math.round(vol),prs:prs.slice(0,4),medals:b1.B.filter(function(x){return x[2]&&pre.indexOf(x[1])<0}).slice(0,6).map(function(x){return{e:x[0],n:x[1]}}),xp:Math.max(0,L1.xp-L0.xp),l0:L0,l1:L1}}
 function finish(){var s=state.session,items=[],pre,b0,L0,fx;if(!s)return;pre=unl();b0=BD();L0=lvl(b0);
 state.routine[s.day].forEach(function(e){var ss=e.sets.filter(function(x){return x.d}).map(function(x){var m=e.wt==='m',bw=e.wt==='c';return{w:m||bw?'':x.w,r:x.r,p:m?(x.p||''):''}});if(ss.length)items.push({name:e.name,rest:e.rest,notes:e.notes,wt:e.wt==='m'||e.wt==='c'?e.wt:'l',un:e.un==='u'?'u':'b',sets:ss})});
-state.history.push({id:uid(),day:s.day,start:s.start,end:Date.now(),items:items});fx=finInfo(s,items,b0,L0,pre);
+state.history.push({id:uid(),day:s.day,n:s.day==='mine'?DAYS.mine:'',start:s.start,end:Date.now(),items:items});fx=finInfo(s,items,b0,L0,pre);
 state.routine[s.day].forEach(function(e){e.sets.forEach(function(x){x.d=false})});state.session=null;setInd('saving');route();
 flush().then(function(ok){if(ok){var nn=nb(pre);toast('Sesión guardada en el historial'+nn);if(window.MRFX&&MRFX.fin)MRFX.fin(fx,{snd:!!state.set.snd,vib:!!state.set.vib});else if(nn)burst($('ts'))}})}
 
@@ -496,6 +500,8 @@ if(a==='lp-sub'||a==='lp-qui'){var qk=+b.dataset.k,qt=LP.ord[qk],qa;if(a==='lp-s
 if(a==='lp-tras'){var ti=+b.dataset.i;lpTras(ti);lpPre();toast('Sigue: «'+LP.items[ti].n+'»');return}
 if(a==='lp-shf'){state.mus.shf=!state.mus.shf;lpOrden();if(LP.a&&!LP.a.paused)lpPre();save();lpMode();lpCola();toast(state.mus.shf?'Aleatorio activado':'Aleatorio desactivado');return}
 if(a==='lp-rep'){state.mus.rep=(state.mus.rep+1)%3;if(LP.a&&!LP.a.paused)lpPre();save();lpMode();lpCola();toast(REPL[state.mus.rep]);return}
+if(a==='lp-son'){var le=$('lpE');le.hidden=!le.hidden;b.classList.toggle('on',!le.hidden);b.setAttribute('aria-expanded',!le.hidden);$('lpX').classList.toggle('son',!le.hidden);lpSndPinta();if(!le.hidden)requestAnimationFrame(function(){le.scrollIntoView({block:'nearest',behavior:rmo()?'auto':'smooth'})});return}
+if(a==='lp-eq'||a==='lp-nv'){if(a==='lp-eq'){LP.dir=false;state.mus.eq=b.dataset.v}else state.mus.nv=!state.mus.nv;save();hap(8);var la=LP.a;if(la){if(lpSnd()!=='orig'&&la.getAttribute('src')&&lpMio(la.getAttribute('src'))&&lpMotor())lpLista(la,la.getAttribute('src'),function(){lpPerfil();lpNivel(la,300)});else{lpPerfil();lpNivel(la,300)}lpPreX();if(!la.paused){lpPre();lpMideCola()}}lpSndPinta();var fo=$('lpE').querySelector(a==='lp-nv'?'.lp-ev':'.lp-eo.on');if(fo)fo.focus({preventScroll:true});return}
 if(a==='lp-ls'){var w=$('lpW');w.hidden=!w.hidden;$('lpX').classList.toggle('lista',!w.hidden);b.classList.toggle('on',!w.hidden);b.setAttribute('aria-expanded',!w.hidden);if(!w.hidden)lpVe(LP.vt);return}
 if(a==='mu-app'){var k5=b.dataset.k;if(state.mus.app!==k5){state.mus.app=k5;save()}hap(8);return}
 if(a==='rlv'){rlvSet(b.dataset.v);return}
@@ -582,17 +588,17 @@ function xOK(x,ty){var t=AMIME[x]||(/^audio\//.test(ty)?ty:'');return!!t&&!!lpAu
 function isAud(f){return own(AMIME,xOf(f.name))||/^audio\//.test(f.type)}
 function cmpT(a,b){return a.n.localeCompare(b.n,'es',{numeric:true,sensitivity:'base'})}
 function lpHTML(){return'<div class="lp" id="lpX"><div class="lp-art" aria-hidden="true"><i class="lp-halo"></i><div class="lp-disc"><i class="lp-gr"></i><img id="lpCv" src="alefit/arte/logo.webp" alt="" width="64" height="64"></div><img class="lp-ale" src="alefit/arte/musica.webp" alt="" width="120" height="150" decoding="async"><canvas class="lp-viz" id="lpV" width="640" height="96"></canvas></div>'
-+'<div class="lp-hd2"><div class="lp-tt"><b id="lpT"></b><small id="lpS"></small></div><button type="button" class="lp-m lp-lsb" data-a="lp-ls" aria-label="Lista de canciones">'+ic('list')+'</button></div>'
++'<div class="lp-hd2"><div class="lp-tt"><b id="lpT"></b><small id="lpS"></small></div><button type="button" class="lp-m lp-lsb" data-a="lp-son" aria-label="Sonido" aria-expanded="false">'+ic('gear')+'</button><button type="button" class="lp-m lp-lsb" data-a="lp-ls" aria-label="Lista de canciones">'+ic('list')+'</button></div>'
 +'<input type="range" id="lpR" min="0" max="1000" value="0" aria-label="Posición de la canción"><div class="lp-tm"><span id="lpC">00:00</span><span id="lpD">00:00</span></div>'
 +'<div class="lp-ct"><button type="button" class="lp-m lp-sm" id="lpSh" data-a="lp-shf" aria-label="Aleatorio">'+ic('shuffle')+'<span class="lp-vh">Aleatorio</span></button><button type="button" class="lp-b" data-a="lp-prev" aria-label="Canción anterior">'+ic('prev')+'</button><button type="button" class="lp-b lp-p" data-a="lp-play" aria-label="Reproducir">'+ic('play')+'</button><button type="button" class="lp-b" data-a="lp-next" aria-label="Canción siguiente">'+ic('next')+'</button><button type="button" class="lp-m lp-sm" id="lpRp" data-a="lp-rep">'+ic('repeat')+'<span class="lp-vh"></span></button></div>'
-+'<div class="lp-lw" id="lpW" hidden><div class="lp-tabs" role="group" aria-label="Qué lista ver"><button type="button" data-a="lp-vt" data-v="sig">A continuación</button><button type="button" data-a="lp-vt" data-v="all">Todas</button></div><input class="xi" id="lpQ" type="search" placeholder="Buscar canción" aria-label="Buscar canción"><div class="lp-l" id="lpL"></div></div></div>'}
++'<div class="lp-e" id="lpE" hidden></div><div class="lp-lw" id="lpW" hidden><div class="lp-tabs" role="group" aria-label="Qué lista ver"><button type="button" data-a="lp-vt" data-v="sig">A continuación</button><button type="button" data-a="lp-vt" data-v="all">Todas</button></div><input class="xi" id="lpQ" type="search" placeholder="Buscar canción" aria-label="Buscar canción"><div class="lp-l" id="lpL"></div></div></div>'}
 function lpMode(){var m=state.mus,s=$('lpSh'),r=$('lpRp');if(!s||!r)return;s.classList.toggle('on',!!m.shf);s.setAttribute('aria-pressed',!!m.shf);r.classList.toggle('on',m.rep>0);r.dataset.m=m.rep;r.lastChild.textContent=['Repetir: no','Repetir todo','Repetir una'][m.rep];r.setAttribute('aria-label',REPL[m.rep]);if(LP.a)LP.a.loop=m.rep===2}
 function lpList(){var q=$('lpQ')?mkN($('lpQ').value.trim()):'',L=$('lpL'),h='',c=0,n=LP.items.length,i;if(!L)return;for(i=0;i<n&&c<300;i++){if(!q||mkN(LP.items[i].n).indexOf(q)>=0){c++;h+='<div class="lp-q"><button type="button" class="lp-i'+(i===LP.i&&LP.a&&LP.a.getAttribute('src')?' on':'')+'" data-a="lp-pick" data-i="'+i+'"><em>'+(i+1)+'</em><b>'+esc(LP.items[i].n)+(LP.items[i].a?'<small>'+esc(LP.items[i].a)+'</small>':'')+'</b></button><button type="button" class="lp-qb" data-a="lp-tras" data-i="'+i+'" aria-label="Poner «'+esc(LP.items[i].n)+'» a continuación">'+ic('plus')+'</button></div>'}}
 L.innerHTML=h||nada('duda','Ninguna canción se llama así.');if(n>c&&!q)L.insertAdjacentHTML('beforeend','<p class="mut" style="padding:8px 10px;font-size:13px">Mostrando 300 de '+n+' · usa el buscador</p>')}
 function lpMark(){if(LP.vt==='sig'){lpCola();return}var o=document.querySelector('.lp-i.on'),n;if(o)o.classList.remove('on');n=document.querySelector('.lp-i[data-i="'+LP.i+'"]');if(n){n.classList.add('on');n.scrollIntoView({block:'nearest'})}}
 function lpMk(){var a=new Audio();a.preload='auto';a.setAttribute('playsinline','');try{a.preservesPitch=true}catch(e){}
 function yo(){return a===LP.a}
-a.addEventListener('timeupdate',function(){if(yo()){lpTick();lpPos()}});a.addEventListener('loadedmetadata',function(){if(yo()){lpTick();lpPos(1)}});a.addEventListener('play',function(){if(yo())lpIcon()});a.addEventListener('pause',function(){if(yo())lpIcon()});a.addEventListener('playing',function(){if(yo()){LP.err=0;lpPre()}});
+a.addEventListener('timeupdate',function(){if(yo()){lpTick();lpPos()}});a.addEventListener('loadedmetadata',function(){if(yo()){lpTick();lpPos(1)}});a.addEventListener('play',function(){if(yo())lpIcon()});a.addEventListener('pause',function(){if(yo())lpIcon()});a.addEventListener('playing',function(){if(yo()){LP.err=0;lpVigila();lpPre();lpMideCola()}});
 a.addEventListener('ended',function(){if(yo())lpNext(true)});
 a.addEventListener('error',function(){if(!yo()||!LP.items.length||!a.getAttribute('src'))return;toast('No se pudo reproducir «'+LP.items[LP.i].n+'»');if(++LP.err<LP.items.length&&LP.items.length>1)lpNext(true)});
 return a}
@@ -601,32 +607,85 @@ if(ms)[['play',function(){lpReanuda()}],['pause',function(){lpPausa()}],['stop',
 return LP.a}
 /* pausa y reanuda con un fundido corto: sin chasquido al cortar la onda */
 /* fundido de volumen: cada audio lleva el suyo, y uno nuevo cancela al anterior del mismo audio */
-function lpFd(a,to,ms,cb){var d=Math.sqrt(a.volume),t0=Date.now();clearInterval(a._fd);a._fd=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms),v=d+(to-d)*k;try{a.volume=v*v}catch(e){}if(k>=1){clearInterval(a._fd);a._fd=0;if(cb)cb()}},16)}
-function lpPausa(){var a=LP.a;if(!a||a.paused)return;a._pz=true;lpIcon();lpFd(a,0,120,function(){a._pz=false;a.pause();a.volume=1;if(a===LP.a)lpIcon()})}
+function lpFd(a,to,ms,cb){if(to===1)to=Math.sqrt(a._v||1);var d=Math.sqrt(a.volume),t0=Date.now();clearInterval(a._fd);a._fd=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms),v=d+(to-d)*k;try{a.volume=v*v}catch(e){}if(k>=1){clearInterval(a._fd);a._fd=0;if(cb)cb()}},16)}
+function lpPausa(){var a=LP.a;if(!a||a.paused)return;a._pz=true;lpIcon();lpFd(a,0,120,function(){a._pz=false;a.pause();a.volume=a._v||1;if(a===LP.a)lpIcon()})}
 /* suena: si el navegador lo impide, lo dice en vez de quedarse callado */
-function lpSuena(a){var q=a.play();if(q&&q.catch)q.catch(function(e){if(a!==LP.a)return;clearInterval(a._fd);a._fd=0;a.volume=1;lpIcon();if(e&&e.name==='NotAllowedError')toast('Toca reproducir para escuchar «'+LP.items[LP.i].n+'»','Reproducir',function(){lpReanuda()})})}
-function lpReanuda(){var a=lpAudio();if(!a.getAttribute('src')){if(LP.items.length)lpPlay();return}if(!a.paused){a._pz=false;lpFd(a,1,120);lpIcon();return}lpFade();lpSuena(a)}
+function lpSuena(a){var q=a.play();if(q&&q.catch)q.catch(function(e){if(a!==LP.a)return;clearInterval(a._fd);a._fd=0;a.volume=a._v||1;lpIcon();if(e&&e.name==='NotAllowedError')toast('Toca reproducir para escuchar «'+LP.items[LP.i].n+'»','Reproducir',function(){lpReanuda()})})}
+function lpReanuda(){var a=lpAudio();if(!a.getAttribute('src')){if(LP.items.length)lpPlay();return}if(!a.paused){a._pz=false;lpFd(a,1,120);lpIcon();return}if(a._src&&LP.ctx.state!=='running')LP.ctx.resume().catch(function(){});lpFade();lpSuena(a)}
 function lpSalta(s){var a=LP.a,d;if(!a)return;d=a.duration;a.currentTime=Math.max(0,Math.min(isFinite(d)?d-.5:1e9,a.currentTime+s));lpPos(1)}
 /* la barra de la pantalla de bloqueo y de los auriculares: duración y posición reales */
 function lpPos(f){var ms=navigator.mediaSession,a=LP.a,d,n=Date.now();if(!ms||!ms.setPositionState||!a)return;if(!f&&n-(LP.pt||0)<4000)return;LP.pt=n;d=a.duration;try{if(isFinite(d)&&d>0)ms.setPositionState({duration:d,playbackRate:a.playbackRate||1,position:Math.min(a.currentTime,d)})}catch(e){}}
 /* el apagado de la canción que se va, para que el salto no corte en seco */
 function lpSale(o,cu){LP.out.push(o);o._cu=cu||'';if(o.paused||o.ended||LPIOS){lpVacia(o);return}lpFd(o,0,150,function(){lpVacia(o)})}
-function lpVacia(o){var k=LP.out.indexOf(o);if(k>=0)LP.out.splice(k,1);clearInterval(o._fd);o._fd=0;o._pz=false;try{o.pause();o.removeAttribute('src');o.load();o.volume=1}catch(e){}lpRv(o._cu);o._cu='';if(!LP.pre&&o!==LP.a){LP.pre=o;LP.preT=null}}
+function lpVacia(o){var k=LP.out.indexOf(o);if(k>=0)LP.out.splice(k,1);clearInterval(o._fd);o._fd=0;o._pz=false;try{o.pause();o.removeAttribute('src');o.load();o.volume=1}catch(e){}lpRv(o._cu);o._cu='';if(!LP.pre&&o!==LP.a&&!(o._src&&lpSnd()==='orig')){LP.pre=o;LP.preT=null}}
 function lpRv(u){if(u)try{URL.revokeObjectURL(u)}catch(e){}}
 /* visualizador: con archivos del teléfono escucha la canción de verdad (Web Audio); en iPhone o con enlaces se mueve con el ritmo del tiempo, para no cortar el audio con la pantalla bloqueada */
 var LPIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function lpCtx(C){try{return new C({latencyHint:'playback'})}catch(e){return new C()}}
-function lpFade(){var a=LP.a,g=LP.gn,c=LP.ctx;if(LPHQ&&a){a._pz=false;a.volume=0;lpFd(a,1,260);return}if(!g||!c)return;try{var t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.35)}catch(e){}}
-var LPHQ=true;   /* calidad máxima: la canción suena directa del archivo, sin pasar por Web Audio (que la vuelve a muestrear) */
-function lpAn(a){if(LP.an||LPIOS||LPHQ)return;var C=window.AudioContext||window.webkitAudioContext,c,sr,an;if(!C)return;
-try{c=LP.ctx||(LP.ctx=lpCtx(C));if(c.state!=='running'){c.resume().catch(function(){});return}sr=c.createMediaElementSource(a);an=c.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.78;LP.gn=c.createGain();sr.connect(LP.gn);LP.gn.connect(c.destination);sr.connect(an);LP.an=an;LP.fq=new Uint8Array(an.frequencyBinCount)}catch(e){LP.an=null}}
+function lpFade(){var a=LP.a;if(!a)return;a._pz=false;a.volume=0;lpFd(a,1,260)}
+/* ---------- sonido ----------
+   «Original» suena directo del archivo. Los demás pasan por un ecualizador suave con un limitador que impide que distorsione.
+   Cada filtro es [tipo, Hz, dB, Q]; el último número es el ajuste para que ninguno gane solo por sonar más fuerte. */
+var SND={real:['AleFit','Más cuerpo y más brillo',[['lowshelf',85,3.2],['peaking',320,-1.8,.9],['peaking',3200,1.2,.8],['highshelf',9000,2.6]],.2],
+bajo:['Más graves','Para sentir el golpe',[['lowshelf',95,6],['peaking',280,-2.4,.9],['highshelf',9000,1.6]],-.4],
+voz:['Más claridad','Voces nítidas',[['lowshelf',110,-1.2],['peaking',260,-2.2,.9],['peaking',2600,2.4,.8],['highshelf',8000,2.8]],1.2],
+orig:['Original','Tal cual el archivo',[],0]},SNDO=['real','bajo','voz','orig'];
+function dB(x){return Math.pow(10,x/20)}
+/* limitador: compresor de Web Audio como tope; se le resta la ganancia que añade solo */
+function lpCadena(c,k){var S=SND[k]||SND.orig,en=c.createGain(),u=en,L,o;en.gain.value=dB(S[3]);S[2].forEach(function(f){var b=c.createBiquadFilter();b.type=f[0];b.frequency.value=f[1];b.gain.value=f[2];if(f[3])b.Q.value=f[3];u.connect(b);u=b});
+if(!S[2].length)return{en:en,sal:en};L=c.createDynamicsCompressor();L.threshold.value=-4;L.knee.value=0;L.ratio.value=20;L.attack.value=.002;L.release.value=.14;o=c.createGain();o.gain.value=dB(-2.28);u.connect(L);L.connect(o);return{en:en,sal:o}}
+function lpSnd(){return LPIOS||LP.dir?'orig':state.mus.eq}
+/* monta (o cambia) el perfil con un cruce corto para que no chasquee */
+function lpPerfil(){var c=LP.ctx,k=lpSnd(),v=LP.cad,n,t;if(!c||(v&&v.k===k))return;n=lpCadena(c,k);n.k=k;n.f=c.createGain();n.sal.connect(n.f);n.f.connect(LP.fin);LP.bus.connect(n.en);t=c.currentTime;
+if(v){n.f.gain.setValueAtTime(0,t);n.f.gain.linearRampToValueAtTime(1,t+.09);v.f.gain.setValueAtTime(1,t);v.f.gain.linearRampToValueAtTime(0,t+.09);setTimeout(function(){try{LP.bus.disconnect(v.en);v.f.disconnect()}catch(e){}},260)}LP.cad=n}
+function lpMotor(){if(LPIOS||LP.dir)return null;var C=window.AudioContext||window.webkitAudioContext,c=LP.ctx;if(!C)return null;if(!c){try{c=LP.ctx=lpCtx(C);LP.bus=c.createGain();LP.fin=c.createGain();LP.fin.connect(c.destination);LP.an=c.createAnalyser();LP.an.fftSize=512;LP.an.smoothingTimeConstant=.74;LP.fin.connect(LP.an);LP.fq=new Uint8Array(LP.an.frequencyBinCount);lpPerfil();c.addEventListener('statechange',lpVigila)}catch(e){LP.dir=true;LP.ctx=null;return null}}
+if(c.state!=='running')c.resume().catch(function(){});return c}
+/* pasa un audio por el ecualizador. Solo archivos propios: los de otra web saldrían mudos */
+function lpMio(u){if(/^blob:/.test(u))return true;try{return new URL(u,location.href).origin===location.origin}catch(e){return false}}
+function lpRuta(a){if(a._src||!LP.ctx)return;try{a._src=LP.ctx.createMediaElementSource(a);a._gn=LP.ctx.createGain();a._src.connect(a._gn);a._gn.connect(LP.bus)}catch(e){}}
+/* deja el audio listo y llama a fn; si el motor no arranca en un instante, suena directo */
+function lpLista(a,u,fn){if(lpSnd()==='orig'&&!a._src||!lpMio(u)){fn();return}var c=lpMotor(),ya=false,t0;function sig(){if(ya)return;ya=true;clearTimeout(t0);if(c&&c.state==='running')lpRuta(a);fn()}if(!c||c.state==='running'||a._src){sig();return}t0=setTimeout(sig,350);c.resume().then(sig,sig)}
+/* si el sistema apaga el motor con la música sonando, se intenta despertar; si no vuelve, la canción sigue directa desde el mismo segundo */
+function lpVigila(){var c=LP.ctx,a=LP.a;if(!c||c.state==='running'||LP.vg||!a||!a._src||a.paused)return;c.resume().catch(function(){});LP.vg=setTimeout(function(){LP.vg=0;if(c.state!=='running'&&LP.a===a&&!a.paused)lpDirecto()},900)}
+function lpDirecto(){var o=LP.a,n,t=o.currentTime,u=o.getAttribute('src');LP.dir=true;lpPreX();LP.pre=null;n=lpMk();n.loop=o.loop;n._v=1;n._k=o._k;LP.a=n;n.src=u;n.addEventListener('loadedmetadata',function(){n.currentTime=t},{once:true});lpNivel(n);n.volume=n._v;o.pause();o.removeAttribute('src');lpSuena(n);lpSndPinta()}
+/* ---------- igualar el volumen: mide lo fuerte que suena cada canción (ITU-R BS.1770) y las deja parejas ---------- */
+var LUM=-11,LUK='mr-lu',LUS=null;
+function luTodo(){if(!LUS)try{LUS=JSON.parse(localStorage.getItem(LUK))||{}}catch(e){LUS={}}return LUS}
+function luKey(t){return String(t.id||t.n+'|'+(t.a||'')).slice(0,80)}
+function luDe(t){var v=t&&luTodo()[luKey(t)];return typeof v==='number'?v:null}
+function luPon(t,v){var o=luTodo(),k=Object.keys(o);if(k.length>4000)delete o[k[0]];o[luKey(t)]=v;try{localStorage.setItem(LUK,JSON.stringify(o))}catch(e){}}
+/* ganancia en dB para el nivel objetivo; sin medir todavía, un punto medio. Subir solo se puede con el limitador puesto */
+function luDb(t,sube){if(!state.mus.nv)return 0;var v=luDe(t);if(v===null)return sube?-1.5:0;return Math.max(-12,Math.min(sube?5:0,LUM-v))}
+function lpNivel(a,ms){var t=a._k,eq,d,g;if(!t)return;eq=!!a._src&&lpSnd()!=='orig';d=luDb(t,eq);if(a._src){a._v=1;g=a._gn.gain;var n=LP.ctx.currentTime;g.cancelScheduledValues(n);if(ms){g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(dB(d),n+ms/1000)}else g.setValueAtTime(dB(d),n);if(ms&&!a._fd&&!a._pz)a.volume=1}else{a._v=LPIOS?1:Math.min(1,dB(d));if(ms&&!a._fd&&!a.paused&&!a._pz)lpFd(a,1,ms)}}
+/* sonoridad con filtro K y compuerta; b es un AudioBuffer */
+function lpLu(bs){var blo=[],T=0;bs.forEach(function(b){var r=b.sampleRate,W=Math.round(r*.1),n=Math.floor(b.length/W),e=new Float64Array(n),c;if(n<4)return;
+for(c=0;c<Math.min(2,b.numberOfChannels);c++){var x=b.getChannelData(c),A=Math.pow(10,3.999843853973347/40),w=2*Math.PI*1681.974450955533/r,q=.7071752369554196,al=Math.sin(w)/2/q,co=Math.cos(w),sA=2*Math.sqrt(A)*al,a0=(A+1)-(A-1)*co+sA,b0=A*((A+1)+(A-1)*co+sA)/a0,b1=-2*A*((A-1)+(A+1)*co)/a0,b2=A*((A+1)+(A-1)*co-sA)/a0,a1=2*((A-1)-(A+1)*co)/a0,a2=((A+1)-(A-1)*co-sA)/a0,
+w2=2*Math.PI*38.13547087602444/r,al2=Math.sin(w2)/2/.5003270373238773,c2=Math.cos(w2),h0=1+al2,g0=(1+c2)/2/h0,g1=-(1+c2)/h0,k1=-2*c2/h0,k2=(1-al2)/h0,z1=0,z2=0,y1=0,y2=0,i,j,s,v,o;
+for(j=0,i=0;j<n;j++){s=0;for(var f=i+W;i<f;i++){v=x[i];o=b0*v+z1;z1=b1*v-a1*o+z2;z2=b2*v-a2*o;v=o;o=g0*v+y1;y1=g1*v-k1*o+y2;y2=g0*v-k2*o;s+=o*o}e[j]+=s/W}}
+if(b.numberOfChannels===1)for(j=0;j<n;j++)e[j]*=2;
+for(j=0;j+4<=n;j++)blo.push((e[j]+e[j+1]+e[j+2]+e[j+3])/4)});
+function med(l){var t=0;l.forEach(function(v){t+=v});return l.length?t/l.length:0}function lu(v){return -.691+10*Math.log10(v)}
+blo=blo.filter(function(v){return v>0&&lu(v)>-70});if(!blo.length)return null;T=lu(med(blo))-10;blo=blo.filter(function(v){return lu(v)>T});return Math.round(lu(med(blo))*10)/10}
+/* de los MP3 bastan cuatro trozos repartidos; los demás formatos se leen enteros si no son enormes */
+function lpMide(t){if(LPIOS||!t||!state.mus.nv||t._md||luDe(t)!==null||t.u&&!lpMio(t.u))return Promise.resolve();t._md=1;var O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!O)return Promise.resolve();
+return(t.f?Promise.resolve(t.f):t.u?fetch(t.u).then(function(r){return r.blob()}):t.h.getFile()).then(function(f){t._sz=f.size;var c=new O(2,1,24000),mp3=/mpeg|mp3/.test(f.type)||xOf(f.name||t.u||'')==='mp3',N=262144;
+function dec(b){return b.arrayBuffer().then(function(q){return c.decodeAudioData(q)})}
+function todo(){if(f.size>(mp3?16e6:45e6)||(navigator.deviceMemory||8)<3)return[];return dec(f).then(function(b){return[b]})}
+if(!mp3||f.size<N*5)return todo();return[.22,.42,.62,.8].reduce(function(p,k){return p.then(function(l){var i=Math.floor(f.size*k);return dec(f.slice(i,i+N)).then(function(b){l.push(b);return l},function(){return l})})},Promise.resolve([])).then(function(l){return l.length>1?l:todo()})}).then(function(l){var v=l.length?lpLu(l):null;if(v!==null)luPon(t,v)}).catch(function(){})}
+/* mide la que suena y la que sigue cuando el teléfono está desocupado */
+function lpMideCola(){var a=LP.a,t=a&&a._k,go=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:3000})}:function(f){setTimeout(f,400)};if(!t||LPIOS)return;go(function(){lpMide(t).then(function(){if(LP.a===a&&a._k===t)lpNivel(a,1200);lpSndInfo();var k=lpSig(true),s=k<0?null:LP.items[LP.ord[k]];if(s&&s!==t)go(function(){lpMide(s).then(function(){if(LP.pre&&LP.pre._k===s)lpNivel(LP.pre)})})})})}
+/* ---------- panel «Sonido» ---------- */
+function lpSndH(){var k=lpSnd();return'<b class="lp-eh">Sonido</b>'+(LPIOS?'<p class="lp-en">En iPhone suena siempre el original, para que no se corte al bloquear la pantalla.</p>':'<div class="lp-es" role="group" aria-label="Perfil de sonido">'+SNDO.map(function(q){var on=k===q;return'<button type="button" class="lp-eo'+(on?' on':'')+'" data-a="lp-eq" data-v="'+q+'" aria-pressed="'+on+'"><b>'+SND[q][0]+'</b><small>'+SND[q][1]+'</small></button>'}).join('')+'</div><button type="button" class="lp-ev'+(state.mus.nv?' on':'')+'" data-a="lp-nv" aria-pressed="'+!!state.mus.nv+'"><span><b>Igualar el volumen</b><small>Todas las canciones suenan parejas</small></span><i aria-hidden="true"></i></button>')+'<p class="lp-en" id="lpEi"></p>'}
+function lpSndPinta(){var e=$('lpE');if(e&&!e.hidden){e.innerHTML=lpSndH();lpSndInfo()}}
+/* qué calidad trae el archivo: es el techo de lo bien que puede sonar */
+function lpSndInfo(){var e=$('lpEi'),a=LP.a,t=a&&a._k,d=a&&a.duration,z,x,k;if(!e||!t)return;x=xOf((t.f&&t.f.name)||(t.h&&t.h.name)||'').toUpperCase();z=(t.f&&t.f.size)||t._sz||0;if(!z||!isFinite(d)||!d){e.textContent='';return}k=Math.round(z*8/d/1000);
+e.textContent='Esta canción: '+(x?x+' de ':'')+'unos '+k+' kbps. '+(/FLAC|WAV|AIF/.test(x)?'Calidad sin pérdida, la mejor posible.':k>=230?'Buena calidad de archivo.':k>=150?'Calidad media: con un archivo de 320 kbps sonaría mejor.':'Archivo muy comprimido: descárgala en 320 kbps o FLAC para que suene mejor.')}
 function lpViz(){if(LP.raf)return;var cv=$('lpV'),quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(!cv)return;
 var g=cv.getContext('2d'),N=28,hs=new Array(N).fill(0),ult=0,gr0=null,gH=0;
 function paso(ms){var a=LP.a,on=a&&!a.paused&&!quieto,W,H,i,v,bw,x,h,t=a?a.currentTime:0,gr;cv=$('lpV');
-if(!cv||!cv.isConnected||document.hidden){LP.raf=0;return}if(ms&&ms-ult<31){LP.raf=requestAnimationFrame(paso);return}ult=ms||0;g=cv.getContext('2d');W=cv.width;H=cv.height;bw=W/N;if(LP.ctx&&LP.ctx.state==='suspended'&&on)LP.ctx.resume();
-if(on&&LP.an)LP.an.getByteFrequencyData(LP.fq);
+if(!cv||!cv.isConnected||document.hidden){LP.raf=0;return}if(ms&&ms-ult<31){LP.raf=requestAnimationFrame(paso);return}ult=ms||0;g=cv.getContext('2d');W=cv.width;H=cv.height;bw=W/N;var vz=on&&LP.an&&a._src&&!a.paused;if(vz)LP.an.getByteFrequencyData(LP.fq);
 g.clearRect(0,0,W,H);if(!gr0||gH!==H){gH=H;gr0=g.createLinearGradient(0,H,0,0);gr0.addColorStop(0,'#ff5a1a');gr0.addColorStop(.55,'#ff9a2e');gr0.addColorStop(1,'#ffe27a')}gr=gr0;
-for(i=0;i<N;i++){var k=Math.abs(i-(N-1)/2)/(N/2);if(!on)v=.06+.03*Math.sin(i*.7);else if(LP.an)v=Math.pow(LP.fq[1+Math.floor(Math.pow(k,1.6)*LP.fq.length*.6)]/255,1.2);
+for(i=0;i<N;i++){var k=Math.abs(i-(N-1)/2)/(N/2);if(!on)v=.06+.03*Math.sin(i*.7);else if(vz)v=Math.pow(LP.fq[1+Math.floor(Math.pow(k,1.7)*LP.fq.length*.5)]/255,1.5);
 else v=.25+.55*Math.abs(Math.sin(t*(2.1+i*.13)+i*1.7))*(.55+.45*Math.abs(Math.sin(t*3.3+i*.4)))*(1-.35*Math.abs(i-N/2)/N*2);
 hs[i]+= (v-hs[i])*(v>hs[i]?.55:.16);h=Math.max(4,hs[i]*(H-8));x=i*bw+bw*.18;
 g.fillStyle=gr;g.beginPath();g.roundRect?g.roundRect(x,(H-h)/2,bw*.64,h,bw*.32):g.rect(x,(H-h)/2,bw*.64,h);g.fill()}
@@ -639,22 +698,22 @@ function lpOrden(){var n=LP.items.length,o=[],i;for(i=0;i<n;i++)if(!LP.rm||!LP.r
 function lpSig(auto){var n=LP.ord.length;if(!n)return -1;if(LP.p+1<n)return LP.p+1;return auto&&state.mus.rep===0?-1:0}
 /* deja lista la siguiente canción para que el cambio sea inmediato, sin silencio ni tirón */
 function lpPreX(){LP.ptk=(LP.ptk||0)+1;LP.preT=null;lpRv(LP.pcu);LP.pcu='';var p=LP.pre;if(p&&p.getAttribute('src'))try{p.removeAttribute('src');p.load()}catch(e){}}
-function lpPre(){var k=lpSig(true),t,tk;if(k<0||state.mus.rep===2||k===LP.p||LP.an){if(LP.preT)lpPreX();return}t=LP.items[LP.ord[k]];if(!t||LP.preT===t)return;lpPreX();LP.preT=t;tk=LP.ptk;
-function pon(u,b){if(tk!==LP.ptk){if(b)lpRv(u);return}var p=LP.pre||(LP.pre=lpMk());if(b)LP.pcu=u;clearInterval(p._fd);p.volume=1;p.src=u;p.load()}
+function lpPre(){var k=lpSig(true),t,tk;if(k<0||state.mus.rep===2||k===LP.p){if(LP.preT)lpPreX();return}t=LP.items[LP.ord[k]];if(!t||LP.preT===t)return;lpPreX();LP.preT=t;tk=LP.ptk;
+function pon(u,b){if(tk!==LP.ptk){if(b)lpRv(u);return}if(LP.pre&&LP.pre._src&&lpSnd()==='orig')LP.pre=null;var p=LP.pre||(LP.pre=lpMk());if(b)LP.pcu=u;clearInterval(p._fd);p.src=u;p._k=t;if(lpSnd()!=='orig'&&lpMio(u)&&LP.ctx&&LP.ctx.state==='running')lpRuta(p);lpNivel(p);p.volume=p._v||1;p.load()}
 if(t.u)pon(t.u);else(t.f?Promise.resolve(t.f):t.h&&t.h.getFile?t.h.getFile():Promise.reject()).then(function(f){pon(URL.createObjectURL(f),true)}).catch(function(){if(tk===LP.ptk)LP.preT=null})}
-function lpFree(){LP.tok++;lpPreX();LP.out.slice().forEach(lpVacia);LP.items=[];LP.ord=[];LP.p=LP.i=0;LP.rm=null;LP.err=0;if(LP.a){clearInterval(LP.a._fd);LP.a._pz=false;LP.a.pause();LP.a.removeAttribute('src');try{LP.a.load();LP.a.volume=1}catch(e){}}lpRv(LP.cu);LP.cu=''}
+function lpFree(){LP.tok++;lpPreX();LP.out.slice().forEach(lpVacia);LP.items=[];LP.ord=[];LP.p=LP.i=0;LP.rm=null;LP.err=0;if(LP.a){clearInterval(LP.a._fd);LP.a._pz=false;LP.a.pause();LP.a.removeAttribute('src');try{LP.a.load();LP.a.volume=1}catch(e){}LP.a._k=null}lpRv(LP.cu);LP.cu=''}
 function lpIcon(){var on=!!LP.a&&!LP.a.paused&&!LP.a._pz,x=$('lpX');try{if(navigator.mediaSession)navigator.mediaSession.playbackState=on?'playing':'paused'}catch(e){}if(x)x.classList.toggle('on',on);$('mp3').classList.toggle('suena',on);if(on)lpViz();document.querySelectorAll('[data-a="lp-play"]').forEach(function(b){b.innerHTML=ic(on?'pause':'play');b.setAttribute('aria-label',on?'Pausar':'Reproducir')})}
 function lpTick(){var a=LP.a,r=$('lpR'),d;if(!a||!r)return;d=a.duration;$('mp3').style.setProperty('--av',d&&isFinite(d)?(a.currentTime/d).toFixed(4):0);if(LP.seek)return;r.value=d&&isFinite(d)?Math.round(a.currentTime/d*1000):0;r.style.setProperty('--p',r.value/10+'%');$('lpC').textContent=mmss(a.currentTime);$('lpD').textContent=d&&isFinite(d)?mmss(d):'00:00'}
-function lpPlay(){var t0=LP.items[LP.i];if(t0&&t0.u&&!t0.lo&&LP.an){LP.a.pause();LP.a.removeAttribute('src');LP.a=null;LP.an=null}
+function lpPlay(){var t0=LP.items[LP.i];if(t0&&t0.u&&!lpMio(t0.u)){lpPreX();if(LP.pre&&LP.pre._src)LP.pre=null;if(LP.a&&LP.a._src){var vj=LP.a;LP.a=lpMk();vj.pause();vj.removeAttribute('src');lpRv(LP.cu);LP.cu=''}}else if(lpSnd()!=='orig')lpMotor();
 var a=lpAudio(),t=LP.items[LP.i],tk=++LP.tok,go,p=LP.pre,vu=LP.cu,ya;if(!t)return;LP.cu='';
-ya=!!(p&&p!==a&&LP.preT===t&&p.getAttribute('src')&&!p.error&&!LP.an);
+ya=!!(p&&p!==a&&LP.preT===t&&p.getAttribute('src')&&!p.error);
 /* con la siguiente ya cargada el cambio es inmediato; si sonaba otra, se apaga en un instante en vez de cortarse */
 if(ya){LP.pre=null;LP.preT=null;LP.cu=LP.pcu||'';LP.pcu='';LP.a=p;lpSale(a,vu);a=p}
-else if(a.getAttribute('src')&&!a.paused&&!LP.an){lpPreX();LP.a=LP.pre||lpMk();LP.pre=null;lpSale(a,vu);a=LP.a}
+else if(a.getAttribute('src')&&!a.paused){lpPreX();LP.a=LP.pre||lpMk();LP.pre=null;lpSale(a,vu);a=LP.a}
 else{clearInterval(a._fd);a._pz=false;if(vu){try{a.removeAttribute('src')}catch(e){}lpRv(vu)}}
 if($('lpCv')){$('lpCv').onerror=function(){this.onerror=null;this.src='alefit/arte/logo.webp'};$('lpCv').src=t.c||'alefit/arte/logo.webp'}a.loop=state.mus.rep===2;
 if($('lpT')){$('lpT').textContent=t.n;$('lpS').textContent=(t.a?t.a+' · ':'')+(LP.p+1)+' de '+LP.ord.length}$('mp3T').textContent=t.n;
-go=function(u){if(tk!==LP.tok)return;if(u!=null){if(/^blob:/.test(u)||t.lo)lpAn(a);a.src=u}else{try{a.currentTime=0}catch(e){}}lpFade();lpSuena(a);lpIcon();lpTick();lpMark();lpPos(1)};
+go=function(u){if(tk!==LP.tok)return;a._k=t;lpLista(a,u!=null?u:a.getAttribute('src'),function(){if(tk!==LP.tok)return;if(u!=null)a.src=u;else{try{a.currentTime=0}catch(e){}}lpNivel(a);lpFade();lpSuena(a);lpIcon();lpTick();lpMark();lpPos(1);lpSndInfo()})};
 if(ya)go(null);else if(t.u)go(t.u);else(t.f?Promise.resolve(t.f):lbFile(t.h)).then(function(f){if(tk!==LP.tok)return;LP.cu=URL.createObjectURL(f);go(LP.cu)}).catch(function(){if(tk!==LP.tok)return;lpIcon();toast('No se pudo abrir «'+t.n+'»','Reconectar',lbAuto)});
 try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.n,artist:t.a||'Mi Rutina',album:t.al||'Mi música',artwork:t.c?[{src:t.c,sizes:'512x512',type:'image/jpeg'}]:[{src:new URL('icono-512.png',location.href).href,sizes:'512x512',type:'image/png'}]})}catch(e){}}
 /* siguiente: aleatorio o en orden; al terminar la lista respeta «repetir» */
@@ -858,8 +917,12 @@ function dk(t){var d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+
 function pd(k){return new Date(k+'T00:00:00')}
 function addD(d,n){d=new Date(d);d.setDate(d.getDate()+n);return d}
 function mon(d){d=new Date(d);d.setHours(0,0,0,0);return addD(d,-((d.getDay()+6)%7))}
-function normX(x){x=x&&typeof x==='object'?x:{};var c={},k,m,cn=0;if(x.cal&&typeof x.cal==='object')for(k in x.cal){if(!own(x.cal,k))continue;m=x.cal[k];if(cn<4000&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&m&&typeof m==='object'&&own(TY,m.t)){cn++;c[k]={t:m.t,n:String(m.n||'').slice(0,80)}}}
-return{rl:x.rl==='p'||x.rl==='a'?x.rl:'',rup:(Array.isArray(x.rup)?x.rup:[]).slice(0,80).map(function(i){return String(i).slice(0,40)}),cal:c,goal:clamp(parseInt(x.goal,10)||4,1,7),body:(Array.isArray(x.body)?x.body:[]).slice(-3000).map(function(e){e=e&&typeof e==='object'?e:{};return{t:+e.t||0,w:+e.w||0}}).filter(function(e){return e.t&&e.w>0}).sort(function(a,b){return a.t-b.t}),prof:normP(x.prof),mine:{n:mkClean(x.mine&&x.mine.n)||'Mi rutina',l:x.mine&&x.mine.l==='a'?'a':'p'},pri:typeof x.pri==='string'&&/^[a-z]{3,12}$/.test(x.pri)?x.pri:'',pord:normPord(x.pord),reto:{t:clamp(parseInt((x.reto||{}).t,10)||0,0,99999)}}}
+/* rutinas propias: la activa vive en routine.mine; las demás esperan aquí con sus ejercicios */
+function normRs(x){var m=x.mine&&typeof x.mine==='object'?x.mine:{},id=m.id?sid(m.id):'r1',n=mkClean(m.n)||'Mi rutina',ya={},a=[];
+(Array.isArray(x.rs)?x.rs:[]).slice(0,MKRMAX).forEach(function(q){if(!q||typeof q!=='object')return;var k=sid(q.id);if(ya[k])return;ya[k]=1;a.push(k===id?{id:k,n:n,ex:[]}:{id:k,n:mkClean(q.n)||'Mi rutina',ex:(Array.isArray(q.ex)?q.ex:[]).slice(0,60).map(normEx)})});
+if(!ya[id])a.unshift({id:id,n:n,ex:[]});return{id:id,n:n,l:a}}
+function normX(x){x=x&&typeof x==='object'?x:{};var N=normRs(x);var c={},k,m,cn=0;if(x.cal&&typeof x.cal==='object')for(k in x.cal){if(!own(x.cal,k))continue;m=x.cal[k];if(cn<4000&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&m&&typeof m==='object'&&own(TY,m.t)){cn++;c[k]={t:m.t,n:String(m.n||'').slice(0,80)}}}
+return{rl:x.rl==='p'||x.rl==='a'?x.rl:'',rup:(Array.isArray(x.rup)?x.rup:[]).slice(0,80).map(function(i){return String(i).slice(0,40)}),cal:c,goal:clamp(parseInt(x.goal,10)||4,1,7),body:(Array.isArray(x.body)?x.body:[]).slice(-3000).map(function(e){e=e&&typeof e==='object'?e:{};return{t:+e.t||0,w:+e.w||0}}).filter(function(e){return e.t&&e.w>0}).sort(function(a,b){return a.t-b.t}),prof:normP(x.prof),mine:{id:N.id,n:N.n,l:x.mine&&x.mine.l==='a'?'a':'p'},rs:N.l,pri:typeof x.pri==='string'&&/^[a-z]{3,12}$/.test(x.pri)?x.pri:'',pord:normPord(x.pord),reto:{t:clamp(parseInt((x.reto||{}).t,10)||0,0,99999)}}}
 function normPord(o){var r={};o=o&&typeof o==='object'?o:{};['pecho','pierna','espalda','mine'].forEach(function(d){if(Array.isArray(o[d]))r[d]=o[d].slice(0,80).map(function(i){return String(i).slice(0,40)})});return r}
 function normP(p){p=p&&typeof p==='object'?p:{};return{h:clamp(+p.h||0,0,250),a:clamp(Math.round(+p.a||0),0,120),s:p.s==='f'?'f':'m',act:[1.2,1.375,1.55,1.725].indexOf(+p.act)>-1?+p.act:0,g:p.g==='b'||p.g==='s'?p.g:'m',n:String(p.n||'').slice(0,30),av:String(p.av||'💪').slice(0,4)}}
 function AM(){var a={};state.history.forEach(function(h){var k=dk(h.start);(a[k]=a[k]||[]).push(h)});return a}
@@ -890,7 +953,7 @@ recV()+'<div class="c pn2"><b>Marcar hoy</b>'+tb(tk,'xq')+'</div>'+
 '<div class="c pn2"><div class="row" style="align-items:center"><div><b>Meta semanal</b><p class="mut" style="font-size:14px">Días por semana</p></div><div class="rs" style="gap:4px"><button data-a="xgoal" data-d="-1" aria-label="Menos">'+ic('minus')+'</button><b class="tn">'+g+'</b><button data-a="xgoal" data-d="1" aria-label="Más">'+ic('plus')+'</button></div></div></div>'+
 '<div class="c pn2"><div class="row" style="align-items:center"><b>Últimas 16 semanas</b><span class="mut tn">'+hn+' días</span></div><div class="hm">'+hm+'</div></div></section>'}
 function dayDlg(k){var o=state.x.cal[k],a=AM()[k];$('dlgB').innerHTML='<header><h2 style="font-size:26px">'+esc(pd(k).toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}))+'</h2><button class="ib" data-a="dno" aria-label="Cerrar">'+ic('x')+'</button></header>'+
-(a?'<p class="mut" style="font-size:14px">✓ Sesión registrada: '+a.map(function(r){var s=0;r.items.forEach(function(i){s+=i.sets.length});return DAYS[r.day]+' · '+s+' series'+(r.end>r.start?' · '+hms(r.end-r.start):'')}).join(' / ')+'</p>':'')+tb(k,'xset')+'<textarea class="ta" id="xn" data-k="'+k+'" maxlength="80" placeholder="Nota del día (opcional)">'+esc(o?o.n:'')+'</textarea>'+(o?'<button class="b g w" data-a="xclr" data-k="'+k+'">'+ic('trash')+'Quitar marca</button>':'');$('dlg').hidden=false}
+(a?'<p class="mut" style="font-size:14px">✓ Sesión registrada: '+a.map(function(r){var s=0;r.items.forEach(function(i){s+=i.sets.length});return esc(hName(r))+' · '+s+' series'+(r.end>r.start?' · '+hms(r.end-r.start):'')}).join(' / ')+'</p>':'')+tb(k,'xset')+'<textarea class="ta" id="xn" data-k="'+k+'" maxlength="80" placeholder="Nota del día (opcional)">'+esc(o?o.n:'')+'</textarea>'+(o?'<button class="b g w" data-a="xclr" data-k="'+k+'">'+ic('trash')+'Quitar marca</button>':'');$('dlg').hidden=false}
 function best(o){var w={},m={},k,a,b,bw=0,bm=0;for(k in o)if(o[k].ok){a=dk(mon(pd(k)));b=k.slice(0,7);w[a]=(w[a]||0)+1;m[b]=(m[b]||0)+1;if(w[a]>bw)bw=w[a];if(m[b]>bm)bm=m[b]}return{w:bw,m:bm}}
 function cons(o){var ks=[],k,b=0,r=0,pv=null,t,g=state.x.goal,f=null,w=0,i,n,s0;for(k in o)if(o[k].ok)ks.push(k);ks.sort();ks.forEach(function(k){var d=pd(k);t=d.getTime();r=pv!==null&&Math.round((t-pv)/864e5)===1?r+1:1;if(r>b)b=r;pv=t;if(!f||d<f)f=d});
 if(f){s0=mon(f);n=Math.min(520,Math.round((mon(new Date())-s0)/6048e5));for(i=0;i<=n;i++)if(wk(o,addD(s0,i*7))>=g)w++}return{d:b,w:w}}
@@ -1177,6 +1240,7 @@ var MKO={};
 var MUR=[[/flexiones diamante|press cerrado|patada de tricep/,'triceps'],[/flexiones|lagartija/,'pecho'],[/sumo|goblet|subida/,'cuadriceps'],[/buenos dias/,'femoral'],[/hiperextension|lumbar/,'espalda'],[/swing/,'gluteo'],[/arnold|frontales|menton|en polea lateral|lateral en polea/,'hombro'],[/giro ruso|escalador|bicicleta/,'abdomen'],[/sural|pantorrilla|gemelo/,'pantorrilla'],[/femoral|peso muerto/,'femoral'],[/fondos|tricep|jm press|frances/,'triceps'],[/curl|bicep|predicador|martillo/,'biceps'],[/peck|cruce|apertura|press (inclinado|plano)|pecho/,'pecho'],[/remo|jalon|dominada|pullover|espalda/,'espalda'],[/elevaciones laterales|militar|hombro|posterior|pajaros|face pull/,'hombro'],[/abductor|hip thrust|gluteo|patada|puente/,'gluteo'],[/aductor/,'cuadriceps'],[/crunch|elevacion de (pierna|rodilla)|plancha|abdom/,'abdomen'],[/sentadilla|prensa|cuadriceps|zancada|bulgara|hack/,'cuadriceps']];
 function muOf(x){var m=x&&x.mu,q,i;if(m&&BCROP[m])return m;if(m==='ninguno')return'';q=mkN(x&&x.name!==undefined?x.name:x);for(i=0;i<MKC.length;i++)if(mkN(MKC[i][0])===q)return MKC[i][1];for(i=0;i<MUR.length;i++)if(MUR[i][0].test(q))return MUR[i][1];return''}
 function rmo(){try{return!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
+var MKRMAX=12;
 function mkClean(v){return String(v==null?'':v).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,30)}
 function mkLab(k){for(var i=0;i<MKU.length;i++)if(MKU[i][0]===k)return MKU[i][1];return'Otro'}
 function mkN(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
@@ -1225,11 +1289,11 @@ function mkStH(){var T=mkTot();return'<div><b class="tn">'+T.n+'</b><span>ejerci
 /* ---------- página ---------- */
 function crearV(){var m=state.x.mine,R=mkRec(),cnt=mkCnt(),sel=BCROP[mkF]?mkF:'';
 return'<section class="v mkv" data-day="mine"><div class="mkhead">'+PLT+'<a class="back" href="#inicio" aria-label="Volver al inicio">'+ic('left')+'</a><div class="mkht"><h1>Crear mi rutina</h1><p>Elige tu nivel, toca los músculos y arma tu entreno.</p></div></div>'+
-'<div class="c pn2"><label class="fld"><span>Nombre de tu rutina</span><span class="mkin">'+ic('pen')+'<input class="ai" id="mk-n" type="text" maxlength="30" autocomplete="off" placeholder="Mi rutina" value="'+esc(m.n==='Mi rutina'?'':m.n)+'"></span></label></div>'+
+'<div class="c pn2 mkmis"><div><b class="stt">Tus rutinas</b><p class="mut" style="font-size:14px">Crea una para cada día: espalda, pierna, pecho, brazo… Toca una para editarla.</p></div>'+mkRsBx(true)+'<label class="fld"><span>Nombre de esta rutina</span><span class="mkin">'+ic('pen')+'<input class="ai" id="mk-n" type="text" maxlength="30" autocomplete="off" placeholder="Mi rutina" value="'+esc(m.n==='Mi rutina'?'':m.n)+'"></span></label><div class="two"><button type="button" class="b g" data-a="mk-dup">'+ic('list')+'Duplicar</button><button type="button" class="b g" data-a="mk-del">'+ic('trash')+'Borrar</button></div></div>'+
 '<p class="tip">💡 <b>Ningún ejercicio es malo, pero sí hay unos mucho mejores que otros</b>, y depende de tu objetivo. Los recomendados están enfocados en hipertrofia.</p><div class="c pn2"><div><b class="stt"><i>1</i>¿Cuál es tu nivel?</b><p class="mut" style="font-size:14px">Ajusta las series y la intensidad recomendadas.</p></div><div class="two" id="mk-lvc">'+mkLvH()+'</div><div class="stats" id="mk-lvs">'+mkLvS(R)+'</div><p class="tip" id="mk-tip">'+esc(mkTipH(R))+'</p>'+
 '<details class="fl" id="mk-fl"'+(R.a?' hidden':'')+'><summary>¿Qué es el fallo?'+ic('chev')+'</summary><ol><li>Haz cada repetición lenta y controlada.</li><li>Sigue hasta que la siguiente repetición no suba aunque lo intentes con buena técnica.</li><li>Si todavía puedes hacer una más, no has llegado: continúa.</li></ol></details></div>'+
 
-'<button type="button" class="c mkgen" data-a="gn-open"><img src="alefit/2d/escribe.webp" alt="" width="110" height="150" decoding="async"><span><b>¿No sabes qué elegir?</b><small>Elige pecho, espalda o pierna y AleFit te la arma con los ejercicios recomendados.</small><em>'+ic('star')+'Que AleFit la arme</em></span></button>'+
+'<button type="button" class="c mkgen" data-a="gn-open"><img src="alefit/2d/escribe.webp" alt="" width="110" height="150" decoding="async"><span><b>¿No sabes qué elegir?</b><small>Elige espalda, pecho, pierna o brazo y AleFit te la arma con los ejercicios recomendados.</small><em>'+ic('star')+'Que AleFit la arme</em></span></button>'+
 '<div class="c pn2" id="mk-cat"><div><b class="stt"><i>2</i>Elige tus ejercicios</b><ol class="mkpasos"><li><b>Toca un músculo</b> en AleFit o en la lista de abajo.</li><li><b>Mira cómo se hace</b> tocando la foto del ejercicio.</li><li><b>Pulsa «Añadir»</b> y listo: el contador te dice cuántos llevas.</li></ol></div>'+
 '<div class="mkmapw" id="mk-map">'+bMap(cnt,R,sel)+'</div><div class="mkml" aria-hidden="true"><span>Frente</span><span>Espalda</span></div>'+
 '<p class="mkleg" aria-hidden="true"><span><i class="g0"></i>Sin ejercicios</span><span><i class="g2"></i>Con ejercicios</span><span><i class="gw"></i>Te pasaste</span></p>'+
@@ -1237,11 +1301,32 @@ return'<section class="v mkv" data-day="mine"><div class="mkhead">'+PLT+'<a clas
 '<div id="mk-flt" class="mkflt"><div class="mkf" id="mk-chips">'+mkChipsH()+'</div><div class="mksr">'+ic('search')+'<input class="ai" id="mk-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="Buscar ejercicio o músculo…" aria-label="Buscar ejercicio" value="'+esc(mkQ)+'"><button type="button" class="mkqx" data-a="mk-qx" aria-label="Borrar búsqueda"'+(mkQ?'':' hidden')+'>'+ic('x')+'</button></div></div>'+
 '<div id="mk-list" aria-live="polite">'+mkCatH()+'</div></div>'+
 '<div class="c pn2 mkpri"><b class="stt"><i>3</i>Músculo prioritario <small>(opcional)</small></b>'+priH()+'</div><form class="c pn2" id="mkForm" autocomplete="off"><b>¿No está? Crea el tuyo</b><input class="ai" id="mk-cn" type="text" maxlength="60" placeholder="Nombre del ejercicio" aria-label="Nombre del ejercicio"><div><p class="mut" style="font-size:14px;margin-bottom:8px">¿Qué músculo trabaja?</p><div class="mkf" id="mk-cmu">'+mkCmH()+'</div></div><button class="b w" type="submit">'+ic('plus')+'Añadir a mi rutina</button></form></section>'}
-function mineBar(){var R=mkRec();return'<div class="c pn2 mkb"><div class="row" style="align-items:center"><div><b>'+esc(DAYS.mine)+'</b><p class="mut" style="font-size:14px">'+(R.a?'Avanzado':'Principiante')+' · '+R.s+' series · '+R.i+' · <span class="nw">6–10 reps</span></p></div><a class="b g" href="#crear">'+ic('gear')+'Editar</a></div>'+(R.a?'':'<p class="tip">💡 Termina cada serie al fallo: sigue hasta que no puedas hacer otra repetición con buena técnica.</p>')+'</div>'}
-function mineCard(){var l=state.routine.mine,g=ic('star').replace('class="i"','class="i gh"');
-if(!l.length)return'<a class="c dc mkcta" data-day="mine" href="#crear">'+g+'<h2>Crea tu rutina</h2><p class="mut">Elige ejercicios con series e intensidad recomendadas</p><span class="mkplus" aria-hidden="true">'+ic('plus')+'</span></a>';
-var x=ds('mine'),dt='',j;for(j=0;j<x.n&&j<14;j++)dt+='<i'+(j<x.f?' class="on"':'')+'></i>';
-return'<button class="c dc" data-a="go" data-day="mine">'+g+'<h2>'+esc(DAYS.mine)+'</h2><p class="mut tn">'+x.n+' ejercicios · '+x.d+'/'+x.t+' series</p><span class="dts" aria-hidden="true">'+dt+'</span>'+ring(x.p,84)+'</button>'}
+function mineBar(){var R=mkRec();return(state.x.rs.length>1?mkRsBx(false):'')+'<div class="c pn2 mkb"><div class="row" style="align-items:center"><div><b>'+esc(DAYS.mine)+'</b><p class="mut" style="font-size:14px">'+(R.a?'Avanzado':'Principiante')+' · '+R.s+' series · '+R.i+' · <span class="nw">6–10 reps</span></p></div><a class="b g" href="#crear">'+ic('gear')+'Editar</a></div>'+(R.a?'':'<p class="tip">💡 Termina cada serie al fallo: sigue hasta que no puedas hacer otra repetición con buena técnica.</p>')+'</div>'}
+/* ---------- varias rutinas propias ---------- */
+function mkRl(){var a=state.x.mine.id;return state.x.rs.map(function(q){var on=q.id===a;return{id:q.id,on:on,n:on?state.x.mine.n:q.n,ex:on?state.routine.mine:q.ex}})}
+function mkBusy(){if(state.session&&state.session.day==='mine'){toast('Termina primero la sesión de '+DAYS.mine);return true}return false}
+/* guarda la activa en la lista y pone otra en su lugar */
+function mkPark(){var x=state.x,q=x.rs.filter(function(r){return r.id===x.mine.id})[0],o=x.pord.mine,l=state.routine.mine;if(!q)return;
+if(o)l=l.slice().sort(function(a,b){var f=function(e){var k=o.indexOf(e.id);return k<0?1e4+l.indexOf(e):k};return f(a)-f(b)});delete x.pord.mine;q.n=x.mine.n;q.ex=l;state.routine.mine=[]}
+function mkPut(q){var x=state.x;x.mine={id:q.id,n:q.n,l:x.mine.l};DAYS.mine=q.n;state.routine.mine=q.ex;q.ex=[];if(state.last&&state.last.day==='mine')state.last={day:'mine'};if(x.pri)priApply(x.pri)}
+function mkUse(id){if(id===state.x.mine.id)return true;var q=state.x.rs.filter(function(r){return r.id===id})[0];if(!q||mkBusy())return false;mkPark();mkPut(q);save();return true}
+function mkName(n){var a=mkRl().map(function(q){return mkN(q.n)}),b=mkClean(n)||'Mi rutina',c=b,i=2;while(a.indexOf(mkN(c))>-1)c=b.slice(0,26)+' '+i++;return c}
+/* si la única rutina sigue sin estrenar, se aprovecha en vez de dejarla vacía */
+function mkNueva(n,ex){if(mkBusy())return false;var m=state.x.mine,q;if(!state.routine.mine.length&&m.n==='Mi rutina'){m.n=DAYS.mine=mkName(n);state.routine.mine=ex||[];save();return true}
+if(state.x.rs.length>=MKRMAX){toast('Máximo '+MKRMAX+' rutinas. Borra una que ya no uses');return false}q={id:'r'+uid(),n:mkName(n),ex:ex||[]};mkPark();state.x.rs.push(q);mkPut(q);save();return true}
+function mkRsH(ed){var l=mkRl();return l.map(function(q){return'<button type="button" class="mkrt1'+(q.on?' on':'')+'" data-a="mk-use" data-id="'+q.id+'" aria-pressed="'+q.on+'"><b>'+esc(q.n)+'</b><small>'+(q.ex.length?nFmt(q.ex.length,'ejercicio','ejercicios'):'Vacía')+'</small></button>'}).join('')+(ed?'<button type="button" class="mkrt1 nv" data-a="mk-nw">'+ic('plus')+'<b>Nueva</b></button>':'')}
+function mkRsBx(ed){return'<div class="mkrs" role="group" aria-label="Tus rutinas"'+(ed?' id="mk-rs"':'')+'>'+mkRsH(ed)+'</div>'}
+function mineCard(){var L=mkRl(),g=ic('star').replace('class="i"','class="i gh"'),h=L.filter(function(q){return q.ex.length}).map(function(q){var t=0,d=0,f=0,dt='',j;q.ex.forEach(function(e){var k=e.sets.filter(function(s){return s.d}).length;t+=e.sets.length;d+=k;if(k===e.sets.length)f++});for(j=0;j<q.ex.length&&j<14;j++)dt+='<i'+(j<f?' class="on"':'')+'></i>';
+return'<button class="c dc dcm" data-a="mk-ir" data-id="'+q.id+'" data-day="mine">'+g+'<h2'+(q.n.length>9?' class="lg"':'')+'>'+esc(q.n)+'</h2><p class="mut tn">'+nFmt(q.ex.length,'ejercicio','ejercicios')+' · '+d+'/'+t+' series</p><span class="dts" aria-hidden="true">'+dt+'</span>'+ring(t?Math.round(d/t*100):0,84)+'</button>'}).join('');
+if(!h)return'<a class="c dc mkcta" data-day="mine" href="#crear">'+g+'<h2>Crea tu rutina</h2><p class="mut">Espalda, pierna, pecho, brazo o la que quieras</p><span class="mkplus" aria-hidden="true">'+ic('plus')+'</span></a>';
+return h+'<button type="button" class="b g w mkotra" data-a="mk-nw">'+ic('plus')+'Crear otra rutina</button>'}
+
+/* hoja «Nueva rutina» */
+var NWT=[['espalda','Espalda','Espalda y bíceps','Jalón al pecho'],['pecho','Pecho','Pecho, bíceps y tríceps','Press plano'],['pierna','Pierna','Pierna, glúteo y abdomen','Patrón de sentadilla'],['brazo','Brazo','Bíceps, tríceps y hombro','Curl de bíceps'],['','Otra','La armas a tu gusto','']],NW='espalda';
+function nwH(){return'<header><h2>Nueva rutina</h2><button class="ib" type="button" data-a="dno" aria-label="Cerrar">'+ic('x')+'</button></header><p class="mut nwp">¿Qué quieres entrenar?</p><div class="nwg" role="group" aria-label="Tipo de rutina">'+NWT.map(function(t){var on=NW===t[0];return'<button type="button" class="nwt'+(on?' on':'')+'" data-a="mk-nt" data-v="'+t[0]+'" aria-pressed="'+on+'"><span class="nwm">'+(t[3]?gnImg(t[3]):ic('pen'))+'</span><span><b>'+t[1]+'</b><small>'+t[2]+'</small></span></button>'}).join('')+'</div><label class="fld"><span>Nombre</span><input class="ai" id="nw-n" type="text" maxlength="30" autocomplete="off" placeholder="Ej.: Espalda pesada" value="'+esc(NW?mkName(NWT.filter(function(t){return t[0]===NW})[0][1]):'')+'"></label>'+
+'<div class="nwb">'+(NW?'<button type="button" class="b w gngo" data-a="mk-nc" data-v="a">'+ic('star')+'Que AleFit la arme</button><button type="button" class="b g w" data-a="mk-nc" data-v="m">Elegir yo los ejercicios</button>':'<button type="button" class="b w" data-a="mk-nc" data-v="m">Crear y elegir ejercicios</button>')+'</div>'}
+function nwOpen(){if(mkBusy())return;if(state.x.rs.length>=MKRMAX&&!(!state.routine.mine.length&&state.x.mine.n==='Mi rutina')){toast('Máximo '+MKRMAX+' rutinas. Borra una que ya no uses');return}var d=$('dlgB');MKS='n';MKD=-1;d.className='pn mks gn';d.innerHTML=nwH();d.scrollTop=0;$('dlg').hidden=false;var c=d.querySelector('.nwt.on');if(c)c.focus({preventScroll:true});hap(10)}
+function crearVer(){var c=$('mk-cat');if(c)c.scrollIntoView({behavior:rmo()?'auto':'smooth',block:'start'})}
 
 /* ---------- hoja «Mi rutina» ---------- */
 function mkRowH(e,i,R){var m=muOf(e);return'<div class="mkr'+(MKX&&MKX===e.id?' drop':'')+'" data-i="'+i+'" data-id="'+esc(e.id)+'"><button type="button" class="mkh" data-a="mk-drag" aria-label="Mover '+esc(e.name)+'. Arrastra, o usa las flechas arriba y abajo">'+ic('grip')+'</button><span class="mkrt">'+bThumb(m,e.name)+'</span><span class="mkn"><b>'+esc(e.name)+'</b><small>'+esc(m?mkLab(m):'Otro')+' · '+(e.sets.length===mkRs(e)?'series recomendadas':'recomendado: '+mkRs(e))+'</small></span><button type="button" class="x" data-a="mk-rm" aria-label="Quitar '+esc(e.name)+'">'+ic('x')+'</button>'+
@@ -1256,12 +1341,13 @@ function mkSheetOpen(){var d=$('dlgB');MKS='r';d.className='pn mks';d.innerHTML=
 
 /* ---------- AleFit te arma la rutina: la rutina recomendada de cada día, solo con los ejercicios principales ---------- */
 /* cada fila: ejercicio, series y, detrás, los equivalentes para quien no tenga esa máquina */
-var GN={o:'espalda',x:'n',ab:'i',ac:'c',f:{},sw:{},ss:{},r:[],b:false,t:[]},GNO=[['espalda','Espalda'],['pecho','Pecho'],['pierna','Pierna']],
+var GN={o:'espalda',x:'n',ab:'i',ac:'c',f:{},sw:{},ss:{},r:[],b:false,t:[]},GNO=[['espalda','Espalda'],['pecho','Pecho'],['pierna','Pierna'],['brazo','Brazo']],
 GNP={espalda:[['Remo T',2,['Remo con mancuerna','Remo en polea baja','Remo']],['Jalón al pecho',2,['Jalón agarre neutro','Dominadas']],['Curl de bíceps',0,['Curl inclinado','Curl martillo']],['Elevaciones laterales',2,[]],['Press inclinado',2,['Press inclinado con mancuernas']]],
 pecho:[['Press inclinado',2,['Press inclinado con mancuernas']],['Press plano',2,['Press plano con mancuernas']],['Peck deck',2,['Cruce de poleas']],['Curl en polea',2,['Curl martillo','Curl de bíceps']],['Curl predicador',2,['Curl inclinado']],['Press francés',2,['JM press']],['Extensión de tríceps',2,['Tríceps en polea','Fondos en banco']]],
-pierna:[['Máquina de tríceps sural',2,['Pantorrilla sentado']],['Abductores',2,['Patada de glúteo en polea']],['Hip thrust en máquina',2,['Puente de glúteo']],['Extensión de cuádriceps',2,['Zancadas']],['Patrón de sentadilla',2,['Sentadilla hack','Prensa de piernas','Sentadilla búlgara']],['Máquina femoral acostado',2,['Peso muerto rumano']]]},
+pierna:[['Máquina de tríceps sural',2,['Pantorrilla sentado']],['Abductores',2,['Patada de glúteo en polea']],['Hip thrust en máquina',2,['Puente de glúteo']],['Extensión de cuádriceps',2,['Zancadas']],['Patrón de sentadilla',2,['Sentadilla hack','Prensa de piernas','Sentadilla búlgara']],['Máquina femoral acostado',2,['Peso muerto rumano']]],
+brazo:[['Curl de bíceps',2,['Curl en polea']],['Press francés',2,['JM press']],['Curl predicador',2,['Curl inclinado']],['Extensión de tríceps',2,['Tríceps en polea','Fondos en banco']],['Elevaciones laterales',2,[]]]},
 GNA={c:['Crunch abdominal',2,['Crunch en polea']],r:['Elevación de rodilla',2,[]]},GNT={'Crunch abdominal':'con peso','Crunch en polea':'con peso','Elevación de rodilla':'con mancuerna entre los pies'};
-function gnPlan(){var l=GNP[GN.o].slice();if(GN.o==='espalda'&&GN.x==='s')l.push(['Peck deck',2,['Cruce de poleas']]);if(GN.o==='pierna')l[GN.ab==='i'?'unshift':'push'](GNA[GN.ac]);return l}
+function gnPlan(){var l=GNP[GN.o].slice();if(GN.o==='espalda'&&GN.x==='s')l.push(['Peck deck',2,['Cruce de poleas']]);if(GN.o==='brazo'&&GN.x==='s')l.push(['Curl martillo',2,[]]);if(GN.o==='pierna')l[GN.ab==='i'?'unshift':'push'](GNA[GN.ac]);return l}
 /* fila = [nombre, músculo, series, ejercicio base]; lo que sientes que te falta lleva una serie más */
 function gnMake(){var a=state.x.mine.l==='a';return gnPlan().map(function(p){var o=[p[0]].concat(p[2]),n=o[(GN.sw[p[0]]||0)%o.length],m=muOf(p[0]),s=p[1]||(a?1:2);return[n,m,GN.ss[p[0]]||Math.min(3,s+(GN.f[m]?1:0)),p[0]]})}
 function gnImg(n){var id=window.afId?window.afId(n):'';return id?'<img src="alefit/mini/'+id+'.webp" alt="" width="64" height="64" decoding="async">':bThumb(muOf(n),n)}
@@ -1269,30 +1355,33 @@ function gnSeg(k,l,t){return'<div class="gnf"><b>'+t+'</b><div class="mkf" role=
 function gnMus(){var o=[];gnPlan().forEach(function(p){var m=muOf(p[0]);if(o.indexOf(m)<0)o.push(m)});return o.map(function(m){return[m,mkLab(m)]})}
 function gnRow(x,i,spin){var h='',l,alt=gnPlan().some(function(p){return p[0]===x[3]&&p[2].length});if(spin){l=gnPlan().map(function(p){return p[0]});for(var j=1;j<8;j++)h+=gnImg(l[(i+j)%l.length])}
 return'<li class="gnr'+(spin?' spin':'')+'" data-i="'+i+'"><span class="gnw"><span class="gnt">'+h+gnImg(x[0])+'</span></span><span class="gnn"><b>'+esc(x[0])+'</b><small>'+esc(mkLab(x[1]))+(GNT[x[0]]?' · '+GNT[x[0]]:'')+'</small></span><button type="button" class="gns" data-a="gn-n" data-i="'+i+'" aria-label="'+esc(x[0])+': '+nFmt(x[2],'serie','series')+'. Toca para cambiar"><b class="tn">'+x[2]+'</b><small>'+(x[2]===1?'serie':'series')+'</small></button>'+(alt?'<button type="button" class="gnc" data-a="gn-c" data-i="'+i+'" aria-label="No tengo '+esc(x[0])+': cambiar por un equivalente">'+ic('repeat')+'</button>':'<span></span>')+'</li>'}
-function gnOpH(){var o=GN.o;return(o==='espalda'?gnSeg('x',[['n','No'],['s','Sí, peck deck']],'¿Agregar otro ejercicio?'):o==='pierna'?gnSeg('ab',[['i','Al inicio'],['f','Al final']],'¿Cuándo haces abdomen?')+gnSeg('ac',[['c','Sí: crunch con peso'],['r','No: elevación de rodilla con peso']],'¿Tienes máquina de crunch?'):'')+gnSeg('f',gnMus(),'¿Qué sientes que te falta? <small>Le suma una serie</small>')}
+function gnOpH(){var o=GN.o;return(o==='espalda'?gnSeg('x',[['n','No'],['s','Sí, peck deck']],'¿Agregar otro ejercicio?'):o==='brazo'?gnSeg('x',[['n','No'],['s','Sí, curl martillo']],'¿Agregar otro ejercicio?'):o==='pierna'?gnSeg('ab',[['i','Al inicio'],['f','Al final']],'¿Cuándo haces abdomen?')+gnSeg('ac',[['c','Sí: crunch con peso'],['r','No: elevación de rodilla con peso']],'¿Tienes máquina de crunch?'):'')+gnSeg('f',gnMus(),'¿Qué sientes que te falta? <small>Le suma una serie</small>')}
 function gnH(){return'<header><h2>AleFit te la arma</h2><button class="ib" type="button" data-a="dno" aria-label="Cerrar">'+ic('x')+'</button></header>'+gnSeg('o',GNO,'¿Qué día vas a armar?')+gnOpH()+
 (GN.r.length?'':'<button type="button" class="b w gngo" data-a="gn-go">'+ic('star')+'Armar mi rutina</button>')+'<div id="gn-out" aria-live="polite">'+(GN.r.length?gnOut(false):'<div class="gn0"><img src="alefit/pose/piensa.webp" alt="" height="130" decoding="async"><p>Sale de la rutina recomendada: solo los ejercicios principales, de 2 a 3 series cada uno.</p></div>')+'</div>'}
 function gnTot(){var s=0;GN.r.forEach(function(x){s+=x[2]});return GN.r.length+' ejercicios · '+s+' series · ~'+Math.round(s*225/60)+' min'}
-function gnOut(spin){var n=state.routine.mine.length;return'<ol class="gnl">'+GN.r.map(function(x,i){return gnRow(x,i,spin)}).join('')+'</ol><div class="gne"'+(spin?' hidden':'')+'><p class="mut tn" id="gn-tot">'+gnTot()+'</p><p class="mut gnay">Toca '+ic('repeat')+' si no tienes esa máquina, o el número para cambiar las series.</p><button type="button" class="b w gngo" data-a="gn-use">'+ic('check')+'Usar como mi rutina</button>'+(n?'<button type="button" class="b g w" data-a="gn-add">'+ic('plus')+'Añadir a los '+nFmt(n,'ejercicio','ejercicios')+' que tengo</button>':'')+'</div>'}
+function gnOut(spin){var n=state.routine.mine.length;return'<ol class="gnl">'+GN.r.map(function(x,i){return gnRow(x,i,spin)}).join('')+'</ol><div class="gne"'+(spin?' hidden':'')+'><p class="mut tn" id="gn-tot">'+gnTot()+'</p><p class="mut gnay">Toca '+ic('repeat')+' si no tienes esa máquina, o el número para cambiar las series.</p>'+(n?'<button type="button" class="b w gngo" data-a="gn-new">'+ic('plus')+'Guardar como rutina nueva</button><button type="button" class="b g w" data-a="gn-use">'+ic('repeat')+'Reemplazar «'+esc(DAYS.mine)+'»</button>':'<button type="button" class="b w gngo" data-a="gn-use">'+ic('check')+'Usar como mi rutina</button>')+(n?'<button type="button" class="b g w" data-a="gn-add">'+ic('plus')+'Añadir a los '+nFmt(n,'ejercicio','ejercicios')+' que tengo</button>':'')+'</div>'}
 function gnPaint(){var d=$('dlgB'),y=d.scrollTop;d.innerHTML=gnH();d.scrollTop=y}
 function gnStop(){GN.t.forEach(clearTimeout);GN.t=[];GN.b=false}
 function gnGo(){gnStop();GN.r=gnMake();gnPaint();var o=$('gn-out'),rm=rmo();hap(14);
 if(rm){o.scrollIntoView({block:'nearest'});return}o.innerHTML=gnOut(true);GN.b=true;o.scrollIntoView({behavior:'smooth',block:'start'});
 var L=o.querySelectorAll('.gnr');L.forEach(function(r,i){GN.t.push(setTimeout(function(){r.classList.add('go')},60+i*70));GN.t.push(setTimeout(function(){r.classList.remove('spin','go');r.classList.add('cae');hap(12);if(window.MRFX&&MRFX.tone&&state.set.snd)MRFX.tone(420+i*60,0,.09,.09,'triangle');if(i===L.length-1){GN.b=false;var e=o.querySelector('.gne');if(e)e.hidden=false;if(window.MRFX&&MRFX.burst)MRFX.burst(r)}},800+i*230))})}
-function gnOpen(){var d=$('dlgB');gnStop();$('ts').classList.remove('on');MKS='g';MKD=-1;GN.r=[];GN.f={};GN.sw={};GN.ss={};d.className='pn mks gn';d.innerHTML=gnH();d.scrollTop=0;$('dlg').hidden=false;var c=d.querySelector('.ib');if(c)c.focus({preventScroll:true});hap(10)}
+function gnOpen(o){var d=$('dlgB');if(o)GN.o=o;GN.x='n';gnStop();$('ts').classList.remove('on');MKS='g';MKD=-1;GN.r=[];GN.f={};GN.sw={};GN.ss={};d.className='pn mks gn';d.innerHTML=gnH();d.scrollTop=0;$('dlg').hidden=false;var c=d.querySelector('.ib');if(c)c.focus({preventScroll:true});hap(10)}
 /* pasa el plan a «Mi rutina»; si un ejercicio ya estaba, conserva sus pesos y notas */
+function gnNom(){return GNO.filter(function(g){return g[0]===GN.o})[0][1]}
+function gnNueva(){var u=snap(),ex=GN.r.map(function(q){var e=normEx({id:'m-'+uid(),name:q[0],rest:180,mu:q[1],sets:mkBlank(q[2])});e.rs=q[2];return e});if(!mkNueva(gnNom(),ex))return false;closeDlg();route(true);toast('Creaste «'+DAYS.mine+'» con '+nFmt(ex.length,'ejercicio','ejercicios'),'Deshacer',function(){mkUndo(u)});return true}
 function gnSave(rep){var u=snap(),l=state.routine.mine,n=0,o;function hay(q){return l.filter(function(e){return mkN(e.name)===mkN(q[0])})[0]}
 if(rep){o=GN.r.map(function(q){var e=hay(q)||normEx({id:'m-'+uid(),name:q[0],rest:180,sets:mkBlank(q[2])});e.mu=q[1];e.rs=q[2];mkFit(e,q[2]);return e});n=o.length;state.routine.mine=o}
 else GN.r.forEach(function(q){var e;if(hay(q)||l.length>=30)return;e=mkAdd(q[0],q[1]);e.rs=q[2];mkFit(e,q[2]);n++});
-if(!n){toast('Ya tienes todos esos ejercicios');return false}save();closeDlg();mkRefresh();toast(rep?'Listo: '+nFmt(n,'ejercicio','ejercicios')+' en tu rutina':'Tu rutina ganó '+nFmt(n,'ejercicio','ejercicios'),'Deshacer',function(){mkUndo(u)});return true}
+if(!n){toast('Ya tienes todos esos ejercicios');return false}var o9=JSON.parse(u),nm9=rep&&!o9.r.mine.length&&state.x.mine.n==='Mi rutina';if(nm9)state.x.mine.n=DAYS.mine=mkName(gnNom());save();closeDlg();if(nm9)route(true);else mkRefresh();toast(rep?'Listo: '+nFmt(n,'ejercicio','ejercicios')+' en tu rutina':'Tu rutina ganó '+nFmt(n,'ejercicio','ejercicios'),'Deshacer',function(){mkUndo(u)});return true}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a^="gn-"]');if(!b||!state)return;var a=b.dataset.a,k=b.dataset.k,v=b.dataset.v,i=+b.dataset.i,x,c;
 function foco(q){var f=$('dlgB').querySelector(q);if(f)f.focus({preventScroll:true})}
 if(a==='gn-open'){gnOpen();return}
-if(a==='gn-s'){c=GN.r.length>0;gnStop();hap(6);if(k==='f'){if(GN.f[v])delete GN.f[v];else GN.f[v]=1;gnPlan().forEach(function(p){if(muOf(p[0])===v)delete GN.ss[p[0]]})}else{if(k==='o'&&GN.o!==v){GN.f={};GN.sw={};GN.ss={}}GN[k]=v}
+if(a==='gn-s'){c=GN.r.length>0;gnStop();hap(6);if(k==='f'){if(GN.f[v])delete GN.f[v];else GN.f[v]=1;gnPlan().forEach(function(p){if(muOf(p[0])===v)delete GN.ss[p[0]]})}else{if(k==='o'&&GN.o!==v){GN.f={};GN.sw={};GN.ss={};GN.x='n'}GN[k]=v}
 if(c)GN.r=gnMake();gnPaint();foco('[data-a="gn-s"][data-k="'+k+'"][data-v="'+v+'"]');return}
 if(a==='gn-go'){gnGo();return}
 if(GN.b||!GN.r.length)return;
 if(a==='gn-c'||a==='gn-n'){x=GN.r[i];if(a==='gn-c')GN.sw[x[3]]=(GN.sw[x[3]]||0)+1;else GN.ss[x[3]]=x[2]%3+1;GN.r=gnMake();var r=b.closest('.gnr'),t=document.createElement('ol');t.innerHTML=gnRow(GN.r[i],i,false);t=t.firstChild;if(a==='gn-c')t.classList.add('cae');r.parentNode.replaceChild(t,r);$('gn-tot').textContent=gnTot();t.querySelector('[data-a="'+a+'"]').focus({preventScroll:true});hap(10);return}
+if(a==='gn-new'){if(window.MRFX&&MRFX.burst)MRFX.burst(b);if(gnNueva())hap([20,40,30]);return}
 if(a==='gn-use'||a==='gn-add'){if(window.MRFX&&MRFX.burst)MRFX.burst(b);if(gnSave(a==='gn-use'))hap([20,40,30])}});
 
 /* ---------- lo que te dice AleFit cuando lo tocas ---------- */
@@ -1334,13 +1423,13 @@ app.querySelectorAll('#mk-map .mzb').forEach(function(g){var k=g.dataset.m,n=cnt
 q=app.querySelector('.bmap');if(q)q.setAttribute('class','bmap am'+(sel?' hs':''));
 app.querySelectorAll('.mkgc').forEach(function(g){var c=cnt[g.dataset.m]||0,M=mkMax(g.dataset.m);g.textContent=c+'/'+M;g.classList.toggle('w',c>M);g.classList.toggle('f',c===M)});
 app.querySelectorAll('#mk-chips .mkc').forEach(function(c){var n=cnt[c.dataset.v]||0,i=c.querySelector('.mkcn');if(n){if(!i){i=document.createElement('i');i.className='mkcn';c.appendChild(i)}i.textContent=n}else if(i)i.remove()});
-q=$('mk-st');if(q)q.innerHTML=mkStH();q=$('mk-tpl');if(q){var sx=q.scrollLeft;q.innerHTML=mkTplH();q.scrollLeft=sx}
+q=$('mk-st');if(q)q.innerHTML=mkStH();q=$('mk-rs');if(q){var rx=q.scrollLeft;q.innerHTML=mkRsH(true);q.scrollLeft=rx}q=$('mk-tpl');if(q){var sx=q.scrollLeft;q.innerHTML=mkTplH();q.scrollLeft=sx}
 mkBarSync();
 if(MKS==='r')mkSheetPaint();
 if(MKS==='d'&&MKD>-1){var b=document.querySelector('.mkdt2');if(b){var on=mkHas(MKC[MKD][0]);b.classList.toggle('g',!on);b.setAttribute('aria-pressed',on);b.innerHTML=ic(on?'check':'plus')+(on?'En tu rutina · Quitar':'Añadir a mi rutina')}}}
 function mkFilt(){var box=$('mk-chips');app.querySelectorAll('#mk-chips .mkc').forEach(function(c){var on=c.dataset.v===mkF;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);if(on&&box)box.scrollTo({left:Math.max(0,c.offsetLeft-box.clientWidth/2+c.offsetWidth/2),behavior:rmo()?'auto':'smooth'})});
 var l=$('mk-list');if(l)l.innerHTML=mkCatH();mkRefresh()}
-function mkUndo(u){var o=JSON.parse(u);state.routine=o.r;state.session=o.s;state.last=o.l;save();if(cur==='crear')mkRefresh();else route(true)}
+function mkUndo(u){var was=state.x.mine.id,nm=state.x.mine.n;snapBack(u);save();if(cur==='crear'&&was===state.x.mine.id&&nm===state.x.mine.n)mkRefresh();else route(true)}
 function mkToggle(i,btn){var x=MKC[i],l=state.routine.mine,u=snap(),k,R=mkRec();if(!x)return;
 if(mkHas(x[0])){k=mkN(x[0]);state.routine.mine=l.filter(function(q){return mkN(q.name)!==k});toast('Quitado: '+x[0],'Deshacer',function(){mkUndo(u)});if(MKS==='r'||MKS==='d')hap(10)}
 else{if(l.length>=30){toast('Máximo 30 ejercicios');return}mkAdd(x[0],x[1]);toast(!R.a&&MKL[i]===3?'Añadido · es técnico: empieza con poco peso':'Añadido · '+R.s+' series','Deshacer',function(){mkUndo(u)});if(btn&&!rmo()){btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop');if(window.MRFX&&MRFX.spark)MRFX.spark(btn)}}
@@ -1351,6 +1440,14 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-a^="
 function undo(){return function(){mkUndo(u)}}
 if(a==='mk-lv'){var nl=b.dataset.v==='a'?'a':'p';if(state.x.mine.l===nl)return;state.x.mine.l=nl;save();hap(10);mkLvPaint();R=mkRec();mkFilt();var diff=l.some(function(q){return q.sets.length!==mkRs(q)});
 toast((nl==='a'?'Avanzado: 2 series · RIR 1':'Principiante: 3 series · al fallo'),diff?'Aplicar a mi rutina':'',function(){u=snap();l.forEach(function(q){mkFit(q,mkRs(q))});save();mkRefresh()});return}
+if(a==='mk-use'){if(mkUse(b.dataset.id)){hap(10);var ry=window.scrollY;route(true);requestAnimationFrame(function(){window.scrollTo(0,ry);var o=document.querySelector('.mkrs .on');if(o)o.focus({preventScroll:true})})}return}
+if(a==='mk-ir'){if(b.dataset.id!==state.x.mine.id&&state.session&&state.session.day==='mine'){toast('Termina primero la sesión de '+DAYS.mine);return}if(mkUse(b.dataset.id))go('mine');return}
+if(a==='mk-nw'){NW='espalda';nwOpen();return}
+if(a==='mk-nt'){NW=b.dataset.v;$('dlgB').innerHTML=nwH();hap(6);var nf=$('dlgB').querySelector('.nwt.on');if(nf)nf.focus({preventScroll:true});return}
+if(a==='mk-nc'){var nn0=mkClean($('nw-n').value),tp=NW,al=b.dataset.v==='a';if(!nn0&&!tp){toast('Ponle un nombre a tu rutina');$('nw-n').focus();return}if(!mkNueva(nn0||tp.charAt(0).toUpperCase()+tp.slice(1)))return;mkQ='';mkF={espalda:'espalda',pecho:'pecho',pierna:'cuadriceps',brazo:'biceps'}[tp]||'all';closeDlg();hap(14);toast('Creaste «'+DAYS.mine+'»');
+var seg=function(){if(al)gnOpen(tp);else crearVer()};if(cur==='crear'){route(true);seg()}else{location.hash='crear';var tv=0,ir=function(){if($('mk-cat'))setTimeout(seg,60);else if(tv++<40)setTimeout(ir,50)};setTimeout(ir,120)}return}
+if(a==='mk-dup'){if(!l.length){toast('Esta rutina está vacía');return}u=snap();var cp=l.map(function(q){var c=normEx(JSON.parse(JSON.stringify(q)));c.id='m-'+uid();c.sets.forEach(function(z){z.d=false});return c});if(mkNueva(DAYS.mine,cp)){hap(12);route(true);toast('Copia creada: «'+DAYS.mine+'»','Deshacer',undo())}return}
+if(a==='mk-del'){if(mkBusy())return;$('ts').classList.remove('on');var solo=state.x.rs.length<2,dn=DAYS.mine;if(solo&&!l.length){toast('Todavía no hay nada que borrar');return}ask('<h2>¿Borrar «'+esc(dn)+'»?</h2><p class="mut">Se borra la rutina con '+nFmt(l.length,'ejercicio','ejercicios')+'. Tus entrenos del historial se quedan.</p>','Borrar',function(){var v=snap(),x=state.x,ix;if(solo){x.mine.n=DAYS.mine='Mi rutina';state.routine.mine=[];delete x.pord.mine}else{ix=x.rs.findIndex(function(q){return q.id===x.mine.id});delete x.pord.mine;x.rs.splice(ix,1);mkPut(x.rs[Math.max(0,ix-1)])}save();route(true);toast('Borraste «'+dn+'»','Deshacer',function(){mkUndo(v)})},'Cancelar');return}
 if(a==='mk-f'){mkF=b.dataset.v===mkF&&mkF!=='all'?'all':b.dataset.v;hap(6);mkFilt();return}
 if(a==='mk-z'){var m=b.dataset.m;mkF=mkF===m?'all':m;if(mkQ){mkQ='';var qi=$('mk-q');if(qi)qi.value='';var qx=document.querySelector('.mkqx');if(qx)qx.hidden=true}hap(10);mkFilt();var fl=$('mk-flt');if(mkF!=='all'&&fl)fl.scrollIntoView({behavior:rmo()?'auto':'smooth',block:'start'});return}
 if(a==='mk-qx'){mkQ='';var q2=$('mk-q');if(q2){q2.value='';q2.focus()}b.hidden=true;$('mk-list').innerHTML=mkCatH();mkRefresh();return}
@@ -1406,7 +1503,7 @@ document.addEventListener('keydown',function(e){var h=e.target.closest&&e.target
 /* ---------- escribir ---------- */
 document.addEventListener('input',function(e){var el=e.target;if(!state)return;
 if(el.id==='mk-q'){mkQ=el.value.slice(0,40);var b=$('mk-list');if(b)b.innerHTML=mkCatH();var qx=document.querySelector('.mkqx');if(qx)qx.hidden=!mkQ;mkRefresh()}
-else if(el.id==='mk-n'){var n=mkClean(el.value)||'Mi rutina';state.x.mine.n=n;DAYS.mine=n;save();mkBarSync()}});
+else if(el.id==='mk-n'){var n=mkClean(el.value)||'Mi rutina';state.x.mine.n=n;DAYS.mine=n;save();mkBarSync();var rb=document.querySelector('#mk-rs .on b');if(rb)rb.textContent=n}});
 document.addEventListener('submit',function(e){if(e.target.id!=='mkForm'||!state)return;e.preventDefault();var i=$('mk-cn'),n=mkClean(i.value).slice(0,60),u;
 if(!n){toast('Escribe el nombre del ejercicio');i.focus();return}if(mkHas(n)){toast('Ya está en tu rutina');return}if(state.routine.mine.length>=30){toast('Máximo 30 ejercicios');return}
 u=snap();mkAdd(n,mkCM||muOf(n)||'otro');i.value='';save();hap(12);mkRefresh();toast('Añadido: '+n,'Deshacer',function(){mkUndo(u)})});

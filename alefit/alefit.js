@@ -105,7 +105,7 @@ elev_piernas:'Sentado en el banco, mancuerna entre los pies. Inclínate atrás, 
 elev_piernas_barra:'Colgado de la barra con los brazos estirados. Sube las piernas casi rectas hasta la altura de la cadera sin balancearte y baja lento.',
 plancha:'Codos bajo los hombros y cuerpo recto de cabeza a talones. Aprieta abdomen y glúteos y respira.'};
 /* ejercicios sin segundo ángulo: la máquina o la pared tapan a AleFit */
-var SIN_B={gluteo:1,crunch_polea:1,patada_polea:1,plancha:1,puente:1,prensa:1,puente_una:1,elev_piernas_suelo:1};
+var SIN_B={gluteo:1,crunch_polea:1,patada_polea:1,plancha:1,puente:1,puente_una:1,elev_piernas_suelo:1,patada_cuadrupedia:1};
 var GR=[['Pecho','banca inclinado_barra plano_mancuernas inclinado_mancuernas press_pecho inclinado_maquina aperturas cruce_poleas fondos'],
 ['Espalda','jalon jalon_neutro dominadas remo_barra remo_t remo_t_apoyado remo_maquina remo_polea remo_mancuerna pullover_polea peso_muerto'],
 ['Hombro','press_militar press_mancuernas lateral posteriores face_pull'],
