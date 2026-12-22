@@ -152,7 +152,7 @@ var b2=el.querySelector('.cel-xp');if(b2){burst(b2)}if(o.vib)try{navigator.vibra
 setTimeout(function(){if(!cel)return;confetti();if(o.snd)chime();if(o.vib)try{navigator.vibrate&&navigator.vibrate([40,60,40,60,160])}catch(e){}},420)
 }catch(e){}}
 
-window.MRFX={burst:burst,spark:spark,fin:fin,tick:tick};
+window.MRFX={burst:burst,spark:spark,fin:fin,tick:tick,tone:tone,chime:chime};
 })();
 
 (function(){var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}if(rm)return;document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('.b,.mkc,.mkx,.ck');if(!t||t.disabled)return;var r=t.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height)*2;s.className='rip';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';t.appendChild(s);setTimeout(function(){s.remove()},650)},{passive:true})})();
