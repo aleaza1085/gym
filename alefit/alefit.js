@@ -158,13 +158,14 @@ function vista(f,k){
   v.addEventListener('loadedmetadata',function u(){v.removeEventListener('loadedmetadata',u);try{v.currentTime=r*v.duration}catch(e){}v.playbackRate=rate},{once:true});
   if(iba||f.dataset.quiere==='1')play(f)}
 function lenta(f,on){var v=vid(f),b=f.querySelector('[data-af=sl]');if(b)b.setAttribute('aria-pressed',String(on));if(v)v.playbackRate=on?.5:1}
-/* barra de la repetición: solo trabaja mientras algo se reproduce */
-var anim=0;
-function barras(){anim=0;var hay=false;document.querySelectorAll('.afd.on').forEach(function(f){var v=vid(f),i=f.querySelector('.afbar i');if(v&&i&&v.duration){i.style.transform='scaleX('+(v.currentTime/v.duration).toFixed(4)+')';hay=true}});if(hay)anim=requestAnimationFrame(barras)}
+/* barra de la repetición: la mueve la tarjeta gráfica, no un bucle de JavaScript en cada fotograma */
+function barra(f,quieta){var v=vid(f),i=f.querySelector('.afbar i'),d=v?v.duration*1000:0;if(!i||!i.animate||!(d>0)||d===Infinity)return;var a=i._a;
+  if(!a||i._d!==d){if(a)a.cancel();a=i._a=i.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:d,iterations:Infinity});i._d=d}
+  a.playbackRate=v.playbackRate;a.currentTime=v.currentTime*1000;if(v.paused||quieta)a.pause();else a.play()}
 /* solo se reproduce lo que se ve */
 var io='IntersectionObserver' in window?new IntersectionObserver(function(E){E.forEach(function(e){var f=e.target;if(e.isIntersecting&&e.intersectionRatio>.35){if(f.dataset.quiere==='1')play(f)}else pausa(f)})},{threshold:[0,.35,.7]}):null;
-function vigila(f){var v=vid(f);v.addEventListener('play',function(){pinta(f);if(!anim)anim=requestAnimationFrame(barras)});v.addEventListener('pause',function(){pinta(f)});v.addEventListener('ratechange',function(){var b=f.querySelector('[data-af=sl]');if(b)b.setAttribute('aria-pressed',String(v.playbackRate<1))});if(io)io.observe(f)}
-function arranca(f){f.dataset.quiere='1';if(quieto){carga(f);pinta(f);return}if(!io)play(f);else{var r=f.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)play(f)}}
+function vigila(f){var v=vid(f);v.addEventListener('play',function(){pinta(f)});['playing','pause','seeked','loadedmetadata','ratechange'].forEach(function(k){v.addEventListener(k,function(){barra(f)})});v.addEventListener('waiting',function(){barra(f,true)});v.addEventListener('pause',function(){pinta(f)});v.addEventListener('ratechange',function(){var b=f.querySelector('[data-af=sl]');if(b)b.setAttribute('aria-pressed',String(v.playbackRate<1))});if(io)io.observe(f)}
+function arranca(f){f.dataset.quiere='1';if(quieto){carga(f);pinta(f);return}if(!io)play(f);else requestAnimationFrame(function(){setTimeout(function(){if(!f.isConnected||f.dataset.quiere!=='1')return;var r=f.getBoundingClientRect();if(r.height&&r.bottom>0&&r.top<innerHeight)play(f)},0)})}
 
 /* ---------- capas propias: visor en grande y biblioteca ---------- */
 var pila=[];
@@ -181,8 +182,11 @@ function visor(id,desde){
   if(desde){var v=vid(desde);if(desde.dataset.vista==='b')vista(f,'b');if(v&&v.playbackRate<1)lenta(f,true);pausa(desde)}
   f.dataset.quiere='1';play(f)}
 function tarjeta(id){return'<button type="button" class="aflt" data-af="ver" data-id="'+id+'"><span class="afli"><img src="'+poster(id)+'" alt="" loading="lazy" decoding="async" width="240" height="300"></span><span class="afln">'+esc(T[id])+'</span>'+(VAR[id]?'<span class="aflv afvar">Variante</span>':SIN_B[id]?'':'<span class="aflv">2 vistas</span>')+'</button>'}
+/* consejo para seguir progresando */
+var SUBE='<p class="afsub"><img src="alefit/emoji/pesa.webp" alt="" width="44" height="44" decoding="async"><span><b>¿Ya te quedan muy fáciles?</b> En los de peso libre, sube el peso. Si es con tu propio cuerpo, añade un disco o una mancuerna, o cambia a otro que te resulte más cómodo y puedas hacer con peso.</span></p>';
 function biblioteca(){
   var h='<div class="aflp"><header class="aflh"><img class="aflhl" src="alefit/arte/logo.webp" alt="" width="56" height="56"><div><h2>Técnica con AleFit</h2><p>'+TOTAL+' ejercicios. Toca uno para verlo en grande.</p></div><button type="button" class="afx" data-af="cierra" aria-label="Cerrar">'+IC.close+'</button></header>'+
+  SUBE+
   '<label class="afls">'+IC.buscar+'<input type="search" placeholder="Busca un ejercicio o un músculo" aria-label="Buscar ejercicio" autocomplete="off" enterkeyhint="search"></label>'+
   '<nav class="aflc" aria-label="Grupos musculares">'+GR.map(function(g,i){return'<a href="#afg'+i+'" data-af="grupo">'+g[0]+'</a>'}).join('')+'</nav><div class="aflb">';
   GR.forEach(function(g,i){h+='<section class="aflg" id="afg'+i+'" data-g="'+nrm(g[0])+'"><h3>'+g[0]+' <span>'+g[1].length+'</span></h3><div class="aflr">'+g[1].map(tarjeta).join('')+'</div></section>'});
@@ -194,7 +198,7 @@ function biblioteca(){
 function nombreDe(d){var a=d.closest('article.ex'),n=a&&a.querySelector('.nm');if(!n)return'';for(var i=0;i<n.childNodes.length;i++){var c=n.childNodes[i];if(c.nodeType===3&&c.nodeValue.trim())return c.nodeValue}return n.textContent}
 function enEjercicio(a){ /* AleFit arriba de cada ejercicio: se ve en cuanto lo abres */
   var eb=a.querySelector('.eb');if(!eb)return;var f=eb.querySelector(':scope > .afd');
-  if(!f){var n=a.querySelector('.nm'),id=ejDe(n?nombreDe(n):'');if(!id)return;f=figura(id,'top');eb.insertBefore(f,eb.firstChild)}
+  if(!f){if(!a.classList.contains('open'))return;var n=a.querySelector('.nm'),id=ejDe(n?nombreDe(n):'');if(!id)return;f=figura(id,'top');eb.insertBefore(f,eb.firstChild)}
   if(a.classList.contains('open'))arranca(f);else{f.dataset.quiere='';pausa(f)}}
 function enDetalle(){
   var p=document.getElementById('dlgB');if(!p)return;var h=p.querySelector('.mkdt');var f=p.querySelector('.afd');
@@ -264,14 +268,10 @@ function recomendada(){
     v.querySelectorAll('article.ex .nm').forEach(function(n){var id=ejDe(nombreDe(n));if(id&&!vis[id]){vis[id]=1;ids.push(id)}});
     var sig=ids.join(','),x=hb.querySelector('.afrr');if(x&&x.dataset.sig===sig)return;if(x)x.remove();if(!ids.length)return;
     x=document.createElement('section');x.className='afrr';x.dataset.sig=sig;x.setAttribute('aria-label','Técnica de la rutina con AleFit');
-    x.innerHTML='<header><img src="alefit/arte/logo.webp" alt="" width="40" height="40" decoding="async"><div><h3>Aprende la técnica con AleFit</h3><p>Los ejercicios de esta rutina, uno por uno. Toca para verlo en grande.</p></div></header><ol>'+
+    x.innerHTML='<header><img src="alefit/arte/logo.webp" alt="" width="40" height="40" decoding="async"><div><h3>Aprende la técnica con AleFit</h3><p>Los ejercicios de esta rutina, uno por uno. Toca para verlo en grande.</p></div></header>'+SUBE+'<ol>'+
       ids.map(function(id){return'<li><button type="button" data-af="ver" data-id="'+id+'"><span class="afrri"><img src="'+poster(id)+'" alt="" loading="lazy" decoding="async" width="240" height="300"><i aria-hidden="true">'+IC.play+'</i></span><span class="afrrt"><b>'+esc(T[id])+'</b><span>'+esc(DESC[id]||'')+'</span></span></button></li>'}).join('')+
       '</ol><button type="button" class="afgo" data-af="lib">Ver los '+TOTAL+' ejercicios</button>';
     hb.appendChild(x)})}
-/* reto del día: el vídeo del ejercicio se mueve solo mientras se ve */
-function reto(){var b=document.querySelector('#app .rtv:not([data-on])');if(!b||quieto)return;b.setAttribute('data-on','1');var id=b.dataset.afv,v=document.createElement('video');
-  v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.preload='none';v.poster=poster(id);v.src=fuente(id);b.appendChild(v);
-  var pl=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};if('IntersectionObserver' in window)new IntersectionObserver(function(E){E.forEach(function(e){if(e.isIntersecting)pl();else v.pause()})}).observe(b);else pl()}
 /* AleFit asomado en el inicio: te habla y, si lo tocas, reacciona y lanza pegatinas */
 var FR=0,PEG='fuego musculo rayo estrella cohete trofeo guino pesa'.split(' ');
 function habla(){var d=document.querySelector('#app .af2d-asoma');if(!d||d.querySelector('.afhola')||!window.MRFR)return;var L=window.MRFR();if(!L.length)return;
@@ -321,7 +321,7 @@ function contador(id,desde){
 var pend=false;
 /* ---------- emojis de AleFit: cada emoji de la app se cambia por su pegatina o su medalla ---------- */
 var EMO={"🔥":"emoji/fuego","💡":"emoji/idea","💪":"emoji/musculo","🔒":"emoji/candado","🎯":"emoji/diana","🏋️":"emoji/pesa","🏋":"emoji/pesa","⚡":"emoji/rayo","😉":"emoji/guino","😎":"emoji/guino","😴":"emoji/dormido","🦵":"emoji/pierna","⚠️":"emoji/aviso","⚠":"emoji/aviso","🙂":"emoji/sonrisa","🏃":"emoji/corre","🚶":"emoji/camina","🌱":"emoji/brote","🏆":"emoji/trofeo","🏅":"emoji/trofeo","⭐":"emoji/estrella","🌟":"logros/8","🚀":"emoji/cohete","👑":"logros/4","🦁":"logros/4","🗓️":"logros/5","🗓":"logros/5","✅":"logros/6","💯":"logros/9","💎":"logros/13","🧱":"logros/14","🦾":"logros/15","🌋":"logros/16","🛸":"logros/17","🔗":"logros/18","📆":"logros/19","🧲":"logros/20","⛓️":"logros/21","⛓":"logros/21","🌳":"logros/23","🏔️":"logros/24","🏔":"logros/24","🔱":"logros/25","🐉":"logros/26","🐺":"logros/26","☄️":"logros/27","☄":"logros/27","🗻":"logros/28","🛡️":"logros/29","🛡":"logros/29"},ERX=new RegExp('(🏋️|⚠️|🗓️|⛓️|🏔️|☄️|🛡️|🔥|💡|💪|🔒|🎯|🏋|⚡|😉|😎|😴|🦵|⚠|🙂|🏃|🚶|🌱|🏆|🏅|⭐|🌟|🚀|👑|🦁|🗓|✅|💯|💎|🧱|🦾|🌋|🛸|🔗|📆|🧲|⛓|🌳|🏔|🔱|🐉|🐺|☄|🗻|🛡)\uFE0F?','g');
-function emojis(r){if(!r)return;var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('svg')))return 2;ERX.lastIndex=0;return ERX.test(n.nodeValue)?1:2}}),L=[],n;while((n=w.nextNode()))L.push(n);
+function emojis(r){if(!r)return;var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,{acceptNode:function(n){ERX.lastIndex=0;if(!ERX.test(n.nodeValue))return 2;var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION|SELECT|TITLE)$/.test(p.nodeName)||(p.closest&&p.closest('svg')))return 2;return 1}}),L=[],n;while((n=w.nextNode()))L.push(n);
   L.forEach(function(t){var f=document.createDocumentFragment(),x=t.nodeValue,i=0,m;ERX.lastIndex=0;while((m=ERX.exec(x))){if(m.index>i)f.appendChild(document.createTextNode(x.slice(i,m.index)));var im=document.createElement('img');im.className='afe';im.src='alefit/'+EMO[m[1]]+'.webp';im.alt=m[1];im.draggable=false;im.decoding='async';f.appendChild(im);i=m.index+m[0].length}if(i<x.length)f.appendChild(document.createTextNode(x.slice(i)));t.parentNode.replaceChild(f,t)})}
 function todosEmojis(){['app','dlg','ts','msB','sheet','auth'].forEach(function(k){emojis(document.getElementById(k))})}
 /* ---------- arte de AleFit en Calendario, Logros y Música ---------- */
@@ -334,7 +334,7 @@ function vistas(){
 function ventanas(){var p=document.getElementById('dlgB');if(!p||p.parentNode.hidden)return;var h=p.querySelector('h2');if(!h||p.querySelector('.dlaf,.bde,.mkdt,.afd,.lb-l,.gnf'))return;
   var t=h.textContent,g=/descartar|borrar|vaciar|importar|nube/i.test(t)?'alerta':/finalizar/i.test(t)?'celebra':/contraseña/i.test(t)?'piensa':'saluda',i=document.createElement('img');
   i.className='dlaf';i.src='alefit/pose/'+g+'.webp';i.alt='';i.height=110;i.decoding='async';p.insertBefore(i,p.firstChild)}
-function repasa(){pend=false;vistas();ventanas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos();habla();reto();if(!subio&&window.afSube&&document.querySelector('#app .v')){subio=true;try{afSube()}catch(e){}}}
+function repasa(){pend=false;vistas();ventanas();todosEmojis();musculos();recomendada();document.querySelectorAll('#app article.ex').forEach(enEjercicio);enDetalle();marca();cabeceras();siguiente();inicio();tarjetas();cartelitos();habla();if(!subio&&window.afSube&&document.querySelector('#app .v')){subio=true;try{afSube()}catch(e){}}}
 var subio=false;
 function luego(){if(!pend){pend=true;setTimeout(function(){if(pend)repasa()},40)}}
 
@@ -363,6 +363,12 @@ addEventListener('hashchange',function(){while(pila.length)cierra()});
 function descanso(){ /* AleFit en el temporizador: sentado recuperando el aire mientras corre el descanso y sacando bíceps al terminar */
   var d=document.getElementById('dial');if(!d||d.querySelector('.afdes'))return;var w=document.createElement('span');w.className='afdes';w.setAttribute('aria-hidden','true');
   w.innerHTML='<img class="afd1" src="alefit/arte/d_descansa.webp" alt="" width="175" height="300" decoding="async"><img class="afd2" src="alefit/arte/d_listo.webp" alt="" width="184" height="300" decoding="async">';d.appendChild(w)}
-function inicia(){emblema();descanso();var a=document.getElementById('app'),g=document.getElementById('dlg');var mo=new MutationObserver(luego);if(a){mo.observe(a,{childList:true,subtree:true});new MutationObserver(function(R){for(var i=0;i<R.length;i++)if(R[i].target.matches&&R[i].target.matches('article.ex')){luego();return}}).observe(a,{attributes:true,attributeFilter:['class'],subtree:true})}if(g)mo.observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});['ts','msB','sheet'].forEach(function(k){var e=document.getElementById(k);if(e)mo.observe(e,{childList:true,subtree:true})});luego()}
+function tarj(r){for(var i=0;i<r.addedNodes.length;i++){var n=r.addedNodes[i];if(n.matches&&n.matches('article.ex'))return true}return false}
+function soloTexto(r){if(r.type!=='childList')return false;for(var i=0;i<r.addedNodes.length;i++){var n=r.addedNodes[i];ERX.lastIndex=0;if(n.nodeType!==3||ERX.test(n.nodeValue))return false}for(i=0;i<r.removedNodes.length;i++)if(r.removedNodes[i].nodeType!==3)return false;return true}
+function inicia(){emblema();descanso();var a=document.getElementById('app'),g=document.getElementById('dlg');
+  /* al abrir una pantalla, AleFit se coloca antes del primer dibujo (así no se calcula todo dos veces); los relojes, que solo cambian texto, no cuentan */
+  var mo=new MutationObserver(function(R){for(var i=0,x=false;i<R.length;i++){if(R[i].target===a||tarj(R[i])){repasa();mo.takeRecords();return}if(!x&&!soloTexto(R[i]))x=true}if(x)luego()});
+  if(a){mo.observe(a,{childList:true,subtree:true});new MutationObserver(function(R){for(var i=0,x=false;i<R.length;i++){var t=R[i].target;if(t.matches&&t.matches('article.ex')){enEjercicio(t);x=true}}if(x)luego()}).observe(a,{attributes:true,attributeFilter:['class'],subtree:true})}
+  if(g)mo.observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});['ts','msB','sheet'].forEach(function(k){var e=document.getElementById(k);if(e)mo.observe(e,{childList:true,subtree:true})});luego()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else inicia();
 })();

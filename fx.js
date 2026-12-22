@@ -54,28 +54,29 @@ emit(L)}
 
 var NFo=null;function nf(v){try{return(NFo||(NFo=new Intl.NumberFormat('es-CO'))).format(v)}catch(e){return String(v)}}
 /* ---------- Entrada de vista: stagger, anillos, contadores ---------- */
-var app=$('app'),lastKey=null,enterT=0;
+var app=$('app'),lastKey=null;
 var GROUPS=['.stats','.xq','.xw','.cg','.rg7','.ql','.mktp','.mkg'];
-function stagger(){GROUPS.forEach(function(g){app.querySelectorAll(g).forEach(function(box){var k=box.children,i;for(i=0;i<k.length;i++)k[i].style.setProperty('--n',i)})})}
-function rings(){var L=[];app.querySelectorAll('.rg .r1').forEach(function(c){var to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');if(to===null||full===null||to===full)return;
-c.style.transition='none';c.style.strokeDashoffset=full;L.push([c,to])});
-if(!L.length)return;void app.offsetWidth;L.forEach(function(x){x[0].style.transition=''});requestAnimationFrame(function(){L.forEach(function(x){x[0].style.strokeDashoffset=x[1]})})}
+function stagger(){GROUPS.forEach(function(g){app.querySelectorAll(g).forEach(function(box){var k=box.children,i;for(i=0;i<k.length;i++){k[i].style.setProperty('--n',i);if(!/mktp|mkg/.test(g))k[i].classList.add('fxk')}})})}
+function rings(){app.querySelectorAll('.rg .r1').forEach(function(c){var to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');if(to===null||full===null||to===full)return;
+if(c.animate)c.animate([{strokeDashoffset:full},{strokeDashoffset:to}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function cu(node){var t=node.nodeValue.trim();if(!/^\d{1,3}(\.\d{3})+$|^\d+$/.test(t))return;var to=parseInt(t.replace(/\./g,''),10),th=t.indexOf('.')>-1;if(!(to>0)||to>1e7)return;
 var t0=performance.now(),D=Math.min(1100,520+Math.log10(to+1)*150);node.nodeValue='0';
 (function f(n){var p=Math.min(1,(n-t0)/D),v=Math.round(to*easeOut(p));if(!node.isConnected)return;node.nodeValue=th?nf(v):String(v);if(p<1)requestAnimationFrame(f);else node.nodeValue=t})(t0)}
 function counts(){app.querySelectorAll('.stats b,.fl2 b,.rg b,.big').forEach(function(el){var k=el.childNodes,i;for(i=0;i<k.length;i++)if(k[i].nodeType===3)cu(k[i])})}
-function onEnter(){app.classList.add('fx-enter');clearTimeout(enterT);enterT=setTimeout(function(){app.classList.remove('fx-enter')},1500);stagger();if(!RM){rings();counts()}}
+/* la entrada va marcada en cada pieza: una clase general obligaba a recalcular toda la pantalla al quitarla */
+function onEnter(){stagger();app.querySelectorAll('.dts i').forEach(function(i){i.classList.add('fxd')});if(!RM){rings();counts()}}
 if(app)new MutationObserver(function(){var k=location.hash||'#inicio',e=k!==lastKey;lastKey=k;if(e)onEnter();decorate()}).observe(app,{childList:true});
 
 /* ---------- Barra inferior: pastilla que se desliza ---------- */
-var tb=$('tb'),prev=null;
+var tb=$('tb'),prev=null,PG={};
 function pill(){if(!tb)return;var a=tb.querySelector('a[aria-current=page]'),old=tb.querySelector('.tbp');if(old)old.remove();
 if(!a){prev=null;tb.classList.remove('hp');return}
-var r=tb.getBoundingClientRect(),q=a.getBoundingClientRect();if(!q.width){return}
-var x=q.left-r.left-tb.clientLeft,y=q.top-r.top-tb.clientTop,p=document.createElement('i');p.className='tbp';p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+q.width+'px;height:'+q.height+'px';tb.insertBefore(p,tb.firstChild);tb.classList.add('hp');
+/* las medidas se guardan: medir aquí obligaba a calcular la pantalla nueva entera antes de tiempo */
+var g=PG[a.hash];if(!g){var r=tb.getBoundingClientRect(),l=tb.clientLeft,t=tb.clientTop;tb.querySelectorAll('a').forEach(function(k){var z=k.getBoundingClientRect();if(z.width)PG[k.hash]={x:z.left-r.left-l,y:z.top-r.top-t,width:z.width,height:z.height}});g=PG[a.hash];if(!g)return}
+var q=g,x=g.x,y=g.y,p=document.createElement('i');p.className='tbp';p.style.cssText='left:'+x+'px;top:'+y+'px;width:'+q.width+'px;height:'+q.height+'px';tb.insertBefore(p,tb.firstChild);tb.classList.add('hp');
 if(prev&&!RM&&Math.abs(prev.x-x)>1){try{p.animate([{transform:'translateX('+(prev.x-x)+'px) scaleX('+(prev.w/q.width)+')'},{transform:'none'}],{duration:440,easing:'cubic-bezier(.3,1.35,.5,1)'})}catch(e){}}
 prev={x:x,w:q.width}}
-if(tb){new MutationObserver(function(m){if(m.some(function(r){return Array.prototype.some.call(r.addedNodes,function(n){return!(n.classList&&n.classList.contains('tbp'))})}))pill()}).observe(tb,{childList:true});window.addEventListener('resize',function(){prev=null;pill()})}
+if(tb){new MutationObserver(function(m){if(m.some(function(r){return Array.prototype.some.call(r.addedNodes,function(n){return!(n.classList&&n.classList.contains('tbp'))})}))pill()}).observe(tb,{childList:true});window.addEventListener('resize',function(){prev=null;PG={};pill()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){PG={};pill()})}
 
 /* ---------- Ondas al tocar ---------- */
 var RIP='.b,.go,.dc,.xt,.tb a,.q4 button,.av,.xb,.ib,.bd,.cd,.eh,.pvb,.mktpl,.mklv,.mkopen,.mkbo';
