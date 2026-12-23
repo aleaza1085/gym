@@ -360,12 +360,6 @@ button.bd{width:100%;cursor:pointer;transition:transform .2s var(--spring)}butto
 .xi{width:100%;height:54px;min-width:0;border-radius:14px;padding:0 10px;text-align:center;font:900 28px var(--fd)}
 .rm{font:900 72px/1 var(--fd);color:var(--gold);text-shadow:0 0 26px rgba(255,210,31,.45)}.rm small{font-size:26px;color:var(--mut)}
 .pl{display:flex;flex-wrap:wrap;gap:8px}.pl b{padding:8px 16px;border-radius:99px;background:var(--k);color:#060606;font:900 24px var(--fd);box-shadow:0 0 14px -3px var(--k)}
-.rpl{margin-bottom:0;background:linear-gradient(160deg,#1b1d21,#0e0f12)}.rbd{display:grid;gap:12px;padding:0 14px 16px}
-.rwt{font:800 21px var(--fd);text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px}
-.rg7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.rh{text-align:center;font:800 15px var(--fd);color:var(--faint)}
-.rc{display:grid;place-items:center;align-content:center;gap:3px;min-height:76px;padding:6px 1px;border-radius:14px;text-align:center;color:#060606;background:linear-gradient(160deg,var(--k),var(--k2));box-shadow:0 0 14px -4px var(--k),inset 0 1px 0 rgba(255,255,255,.45)}
-.rc i{font-style:normal;font-size:20px;line-height:1}.rc b{font:800 10.5px/1.05 var(--fd);text-transform:uppercase;letter-spacing:0}
-.rc.z{background:var(--well);border:1.5px dashed #4a4f58;box-shadow:none;color:var(--faint)}.rc.z i{opacity:.7}
 
 /* ---------- perfil ---------- */
 .pfh{display:flex;align-items:center;gap:16px}

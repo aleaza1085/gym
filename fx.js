@@ -55,7 +55,7 @@ emit(L)}
 var NFo=null;function nf(v){try{return(NFo||(NFo=new Intl.NumberFormat('es-CO'))).format(v)}catch(e){return String(v)}}
 /* ---------- Entrada de vista: stagger, anillos, contadores ---------- */
 var app=$('app'),lastKey=null;
-var GROUPS=['.stats','.xq','.xw','.cg','.rg7','.ql','.mktp','.mkg'];
+var GROUPS=['.stats','.xq','.xw','.cg','.semg','.ql','.mktp','.mkg'];
 function stagger(){GROUPS.forEach(function(g){app.querySelectorAll(g).forEach(function(box){var k=box.children,i;for(i=0;i<k.length;i++){k[i].style.setProperty('--n',i);if(!/mktp|mkg/.test(g))k[i].classList.add('fxk')}})})}
 function rings(){app.querySelectorAll('.rg .r1').forEach(function(c){var to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');if(to===null||full===null||to===full)return;
 if(c.animate)c.animate([{strokeDashoffset:full},{strokeDashoffset:to}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})})}
