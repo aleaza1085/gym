@@ -55,8 +55,9 @@ emit(L)}
 var NFo=null;function nf(v){try{return(NFo||(NFo=new Intl.NumberFormat('es-CO'))).format(v)}catch(e){return String(v)}}
 /* ---------- Entrada de vista: stagger, anillos, contadores ---------- */
 var app=$('app'),lastKey=null;
-var GROUPS=['.stats','.xq','.xw','.cg','.semg','.ql','.mktp','.mkg'];
-function stagger(){GROUPS.forEach(function(g){app.querySelectorAll(g).forEach(function(box){var k=box.children,i;for(i=0;i<k.length;i++){k[i].style.setProperty('--n',i);if(!/mktp|mkg/.test(g))k[i].classList.add('fxk')}})})}
+var GROUPS=['.stats','.xq','.xw','.semg','.ql','.mktp','.mkg'];
+/* el mes entra como una sola pieza: animar 31 casillas a la vez costaba más que dibujar la pantalla */
+function stagger(){app.querySelectorAll('.cg').forEach(function(b){b.classList.add('fxk')});GROUPS.forEach(function(g){app.querySelectorAll(g).forEach(function(box){var k=box.children,i;for(i=0;i<k.length;i++){k[i].style.setProperty('--n',i);if(!/mktp|mkg/.test(g))k[i].classList.add('fxk')}})})}
 function rings(){app.querySelectorAll('.rg .r1').forEach(function(c){var to=c.getAttribute('stroke-dashoffset'),full=c.getAttribute('stroke-dasharray');if(to===null||full===null||to===full)return;
 if(c.animate)c.animate([{strokeDashoffset:full},{strokeDashoffset:to}],{duration:800,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 function cu(node){var t=node.nodeValue.trim();if(!/^\d{1,3}(\.\d{3})+$|^\d+$/.test(t))return;var to=parseInt(t.replace(/\./g,''),10),th=t.indexOf('.')>-1;if(!(to>0)||to>1e7)return;
@@ -64,7 +65,7 @@ var t0=performance.now(),D=Math.min(1100,520+Math.log10(to+1)*150);node.nodeValu
 (function f(n){var p=Math.min(1,(n-t0)/D),v=Math.round(to*easeOut(p));if(!node.isConnected)return;node.nodeValue=th?nf(v):String(v);if(p<1)requestAnimationFrame(f);else node.nodeValue=t})(t0)}
 function counts(){app.querySelectorAll('.stats b,.fl2 b,.rg b,.big').forEach(function(el){var k=el.childNodes,i;for(i=0;i<k.length;i++)if(k[i].nodeType===3)cu(k[i])})}
 /* la entrada va marcada en cada pieza: una clase general obligaba a recalcular toda la pantalla al quitarla */
-function onEnter(){stagger();app.querySelectorAll('.dts i').forEach(function(i){i.classList.add('fxd')});if(!RM){rings();counts()}}
+function onEnter(){stagger();app.querySelectorAll('.dts').forEach(function(i){i.classList.add('fxd')});if(!RM){rings();counts()}}
 if(app)new MutationObserver(function(){var k=location.hash||'#inicio',e=k!==lastKey;lastKey=k;if(e)onEnter();decorate()}).observe(app,{childList:true});
 
 /* ---------- Barra inferior: pastilla que se desliza ---------- */
@@ -107,7 +108,7 @@ document.addEventListener('pointermove',mv,{passive:true});document.addEventList
 
 /* ---------- Chispas del inicio + rebote de íconos ---------- */
 function decorate(){if(RM)return;var h=app.querySelector('.hero.hh');if(h&&!h.querySelector('.spk')){for(var i=0;i<11;i++){var s=document.createElement('i');s.className='spk';s.style.cssText='--x:'+(6+Math.random()*88).toFixed(1)+'%;--z:'+(2+Math.random()*3).toFixed(1)+'px;--t:'+(3.2+Math.random()*3).toFixed(1)+'s;--w:'+(Math.random()*4).toFixed(1)+'s;--dx:'+(Math.round(Math.random()*60-30))+'px';h.appendChild(s)}}
-app.querySelectorAll('.dts').forEach(function(d){Array.prototype.forEach.call(d.children,function(c,i){c.style.setProperty('--d',i)})})}
+}
 document.addEventListener('pointerdown',function(e){if(RM)return;var c=e.target.closest&&e.target.closest('.dc,.xt,.tb a,.hh-ico');if(!c)return;var ic=c.querySelector('svg.i,svg.gh')||(c.matches('.hh-ico')?c.querySelector('svg'):null);if(!ic)return;ic.classList.remove('tapb');void ic.getBoundingClientRect();ic.classList.add('tapb');setTimeout(function(){ic.classList.remove('tapb')},520)},{passive:true});
 
 /* ---------- Chispas al marcar una serie ---------- */
