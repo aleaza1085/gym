@@ -9,7 +9,7 @@ var MUA={spotify:['Spotify','#1ed760','https://open.spotify.com/'],apple:['Apple
 function okMu(u){u=String(u||'').trim().slice(0,400);try{var x=new URL(u);if(x.protocol==='https:'&&/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(x.hostname)&&!/^\d+(\.\d+){3}$/.test(x.hostname))return x.href}catch(e){}return''}
 var PKG=/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/i,AUD=/\.(mp3|m4a|aac|ogg|opus|wav|flac)(\?|#|$)/i;
 function normMus(m){m=m&&typeof m==='object'?m:{};var ap=(Array.isArray(m.apps)?m.apps:[]).slice(0,6).map(function(z){z=z&&typeof z==='object'?z:{};var p=String(z.p||'');return{n:String(z.n||'').slice(0,24),u:okMu(z.u),p:PKG.test(p)?p.slice(0,120):''}}).filter(function(z){return z.n&&(z.u||z.p)}),a=String(m.app||'');
-return{eq:/^(real|bajo|voz|orig)$/.test(m.eq)?m.eq:'real',nv:m.nv!==false,app:own(MUA,a)||(/^c\d$/.test(a)&&ap[+a.slice(1)])?a:'',rep:clamp(parseInt(m.rep,10)||0,0,2),shf:!!m.shf,url:okMu(m.url),apps:ap,list:(Array.isArray(m.list)?m.list:[]).slice(0,8).map(function(z){z=z&&typeof z==='object'?z:{};return{u:okMu(z.u),n:String(z.n||'').slice(0,40)}}).filter(function(z){return z.u})}}
+return{eq:/^(real|bajo|voz|parl|gusto|orig)$/.test(m.eq)?m.eq:'real',gu:[0,1,2,3,4].map(function(i){return clamp(Math.round(+(Array.isArray(m.gu)?m.gu:[])[i])||0,-8,8)}),nv:m.nv!==false,app:own(MUA,a)||(/^c\d$/.test(a)&&ap[+a.slice(1)])?a:'',rep:clamp(parseInt(m.rep,10)||0,0,2),shf:!!m.shf,url:okMu(m.url),apps:ap,list:(Array.isArray(m.list)?m.list:[]).slice(0,8).map(function(z){z=z&&typeof z==='object'?z:{};return{u:okMu(z.u),n:String(z.n||'').slice(0,40)}}).filter(function(z){return z.u})}}
 function appOf(k){var m=state&&state.mus,i,x;if(own(MUA,k))return MUA[k];i=/^c\d$/.test(k)?+k.slice(1):-1;x=m&&m.apps&&m.apps[i];return x?[x.n,'#c9ced6',x.u||'',x.p||'']:null}
 /* en Android abre la app instalada por su paquete (si no está, va a la tienda); en otros sistemas abre el enlace */
 function appUrl(A){var st=A[2]||(A[3]?'https://play.google.com/store/apps/details?id='+A[3]:'');if(A[3]&&/android/i.test(navigator.userAgent))return'intent://#Intent;package='+A[3]+';S.browser_fallback_url='+encodeURIComponent(st)+';end';return st}
@@ -115,7 +115,7 @@ if((+s.rv||0)<5)o.history.forEach(function(h){if(h.day==='pierna')h.items.forEac
 o.session=s.session&&typeof s.session==='object'&&own(DAYS,s.session.day)?{id:sid(s.session.id),day:s.session.day,start:+s.session.start||Date.now()}:null;
 var l=s.last;o.last=l&&typeof l==='object'&&own(DAYS,l.day)?{day:l.day,exId:String(l.exId||'').slice(0,40)}:(typeof l==='string'&&own(DAYS,l)?{day:l}:null);
 o.mus=normMus(s.mus);
-var q=s.set||{};o.set={auto:q.auto!==undefined?!!q.auto:s.auto!==false,vib:q.vib!==false,snd:q.snd!==false,ntf:!!q.ntf,adv:q.adv!==false};
+var q=s.set||{};o.set={auto:q.auto!==undefined?!!q.auto:s.auto!==false,vib:q.vib!==false,snd:q.snd!==false,ntf:!!q.ntf,av:q.av!==false,adv:q.adv!==false};
 var t=s.timer||{};o.timer={total:clamp(+t.total||180,5,5999),rem:clamp(+t.rem||0,0,5999),end:+t.end||0,run:!!t.run,st:!!t.st,fin:!!t.fin,lab:String(t.lab||'').slice(0,60)};
 if(mig&&!o.timer.run){o.timer.total=o.timer.rem=180;o.timer.st=o.timer.fin=false}
 if(!o.timer.rem&&!o.timer.run)o.timer.rem=o.timer.total;o.x=normX(s.x);DAYS.mine=o.x.mine.n;o.m=4;return o}
@@ -125,7 +125,7 @@ var ind=$('ind'),sT=null,seq=0,lastErr=0;
 function setInd(s){if(setInd.l===s)return;setInd.l=s;ind.dataset.s=s;ind.textContent={saving:'Guardando…',saved:'Guardado en la nube cifrada',local:'Solo en el teléfono',error:'Error al guardar'}[s]}
 function save(){state.u=Date.now();dirty=true;setInd('saving');clearTimeout(sT);sT=setTimeout(flush,250)}
 function flush(){clearTimeout(sT);sT=null;var my=++seq;
-return writeStore(state).then(function(){if(my===seq&&!sT)cloudSoon();return true}).catch(function(e){setInd('error');cloudSoon(true);if(Date.now()-lastErr>6000){lastErr=Date.now();toast('No se pudo guardar ('+(e&&e.message||'almacenamiento no disponible')+'). Exporta una copia en Ajustes.')}return false})}
+natWid();return writeStore(state).then(function(){if(my===seq&&!sT)cloudSoon();return true}).catch(function(e){setInd('error');cloudSoon(true);if(Date.now()-lastErr>6000){lastErr=Date.now();toast('No se pudo guardar ('+(e&&e.message||'almacenamiento no disponible')+'). Exporta una copia en Ajustes.')}return false})}
 window.addEventListener('pagehide',function(){if(sT)flush()});
 document.addEventListener('visibilitychange',function(){if(document.hidden){if(sT)flush();touch();if(dirty&&SY&&!cBusy)push()}else{if(ACC&&!sess()){lockNow();return}touch();tick();wake();pull()}});
 
@@ -377,7 +377,7 @@ function cloudC(){if(SY)return'<div class="c pn2"><p><b>Nube cifrada activa</b><
 return'<div class="c pn2"><p><b>Guardado solo en este teléfono</b></p><p class="mut" style="font-size:14px">Tus datos viven en este dispositivo ('+kind+'). Activa la nube para tenerlos en todos tus dispositivos: se cifran aquí con tu contraseña antes de salir y el servidor nunca los ve. Si pierdes la contraseña, no se pueden recuperar.</p><details><summary class="mut" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Activar nube cifrada</summary><form id="syForm" autocomplete="off" style="display:grid;gap:10px"><label class="fld"><span>Tu contraseña</span><input class="ai" id="sy-p" type="password" autocomplete="current-password" maxlength="128"></label><button class="b w" type="submit">Activar nube cifrada</button></form></details></div>'}
 function setV(){var s=state.set;function tg(k,t){return'<label class="tg"><span>'+t+'</span><input type="checkbox" data-k="'+k+'"'+(s[k]?' checked':'')+'></label>'}
 return'<section class="v">'+sub('Ajustes')+dice('senala','Deja la app a tu gusto. Los cambios se guardan solos.')+cloudC()+
-'<div class="c pn2">'+tg('auto','Iniciar descanso al completar una serie')+tg('adv','Pasar al siguiente ejercicio al terminar uno')+tg('vib','Vibrar al terminar el descanso')+tg('snd','Sonido al terminar el descanso')+tg('ntf','Notificación al terminar el descanso')+'</div>'+
+'<div class="c pn2">'+tg('auto','Iniciar descanso al completar una serie')+tg('adv','Pasar al siguiente ejercicio al terminar uno')+tg('vib','Vibrar al terminar el descanso')+tg('snd','Sonido al terminar el descanso')+(NAT?tg('av','Avisarme aunque esté en otra app o con la pantalla apagada')+'<label class="tg"><span>Mostrar a AleFit en grande encima de otras apps</span><input type="checkbox" id="encT"></label>':tg('ntf','Notificación al terminar el descanso'))+'</div>'+(NAT?widH():'')+
 '<div class="c pn2"><button class="b w" data-a="exp">'+ic('save')+'Exportar copia de seguridad</button><button class="b g w" data-a="expenc">'+ic('save')+'Exportar copia cifrada</button><label class="b g w" for="imp">Importar copia de seguridad</label><input id="imp" type="file" accept=".json,application/json" hidden>'+
 '<details><summary class="mut" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Copiar o pegar como texto</summary><div style="display:grid;gap:8px"><textarea class="ta" id="bk" style="min-height:110px" placeholder="Aquí aparece o se pega la copia" aria-label="Copia de seguridad en texto"></textarea><div class="two"><button class="b g" data-a="exptxt">Mostrar copia</button><button class="b g" data-a="imptxt">Importar texto</button></div></div></details></div></section>'}
 P.lock='<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';P.body='<circle cx="12" cy="4.5" r="2"/><path d="M5 9l7 1.5L19 9M12 10.5V15M12 15l-3 6M12 15l3 6"/>';P.grip='<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/>';P.save='<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>';P.dumb='<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>';P.search='<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>';P.pen='<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>';P.grip='<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>';P.star='<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>';
@@ -391,7 +391,7 @@ function entr(){clearTimeout(ENT);app.classList.add('ent');ENT=setTimeout(functi
 function route(keep){var h=(location.hash||'').slice(1);if(!(own(DAYS,h)||own({inicio:1,historial:1,progreso:1,ajustes:1,calendario:1,logros:1,cuerpo:1,calc:1,crear:1,perfil:1},h)))h='inicio';var was=cur,vt=false;/* sin transición de pantalla completa: duplicaba el trabajo de dibujo y causaba tirones; las tarjetas ya entran animadas */cur=h;
 if(own(DAYS,h)&&(!state.last||state.last.day!==h)){state.last={day:h}}
 var paint=function(){if(MKS)closeDlg();app.innerHTML=DAYS[h]?dayV(h):XV[h]?XV[h]():h==='historial'?histV():h==='progreso'?progV():h==='ajustes'?setV():homeV();
-if(!keep)entr();document.body.dataset.d=DAYS[h]?h:h==='crear'?'mine':'';document.body.dataset.p=h;paintNav();try{var tc=document.querySelector('meta[name=theme-color]'),dc={pecho:'#2a0d07',pierna:'#16210a',espalda:'#06202b',mine:'#1c0f2b'}[document.body.dataset.d]||'#06070a';if(tc)tc.setAttribute('content',dc)}catch(e){}if(h==='progreso')paintP();if(h==='inicio')homeX();
+if(!keep)entr();document.body.dataset.d=DAYS[h]?h:h==='crear'?'mine':'';document.body.dataset.p=h;paintNav();try{var tc=document.querySelector('meta[name=theme-color]'),dc={pecho:'#2a0d07',pierna:'#16210a',espalda:'#06202b',mine:'#1c0f2b'}[document.body.dataset.d]||'#06070a';if(tc)tc.setAttribute('content',dc)}catch(e){}if(h==='progreso')paintP();if(h==='ajustes'&&NAT)encPinta();if(h==='inicio')homeX();
 var t=PF&&app.querySelector('[data-id="'+(window.CSS&&CSS.escape?CSS.escape(PF):PF)+'"]');if(t)t.scrollIntoView({block:'center'});else if(!keep)Promise.resolve().then(function(){window.scrollTo(0,0)});PF=null;updChip();wake();mkBarSync();var mr=app.querySelector('.mkrs'),mo=mr&&mr.querySelector('.on');if(mo)mr.scrollLeft=Math.max(0,mo.offsetLeft-mr.offsetLeft-(mr.clientWidth-mo.offsetWidth)/2)};
 if(vt){var K=TABS.map(function(x){return x[0]});document.documentElement.style.setProperty('--vx',(K.indexOf(tabOf(h))>=K.indexOf(tabOf(was))?26:-26)+'px');try{document.startViewTransition(paint)}catch(e){paint()}}else paint()}
 function go(day,id){PF=id||null;if(location.hash==='#'+day)route();else location.hash=day}
@@ -411,33 +411,49 @@ function closeDlg(){var f=DNO;DNO=null;MKS=null;MKD=-1;$('dlgB').className='pn';
 var ac=null,fT=null;
 function audio(){try{if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state==='suspended')ac.resume()}catch(e){}}
 document.addEventListener('pointerdown',audio,{passive:true});
+/* fin del descanso: despertador grabado (alefit/fin.mp3), listo desde que empieza la cuenta; si no carga, tres pitidos */
+var FS=null,FSP=null,FSN=null;
+function finCarga(){audio();if(!ac||FS||FSP)return;FSP=fetch('alefit/fin.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(si,no){var p=ac.decodeAudioData(b,si,no);if(p&&p.catch)p.catch(no)})}).then(function(b){FS=b},function(){}).then(function(){FSP=null})}
+function finSuena(){audio();if(!ac||!FS){beep();return}finCalla();try{var s=ac.createBufferSource(),g=ac.createGain();s.buffer=FS;g.gain.value=.62;s.connect(g);g.connect(ac.destination);s.start();FSN={s:s,g:g};lpBaja(FS.duration)}catch(e){beep()}}
+function finCalla(){if(!FSN)return;try{var t=ac.currentTime;FSN.g.gain.setTargetAtTime(0,t,.05);FSN.s.stop(t+.3)}catch(e){}FSN=null}
 function beep(){try{audio();if(!ac)return;[0,.25,.5].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
 function syncDur(){var t=state.timer;if(document.activeElement!==$('durM'))$('durM').value=Math.floor(t.total/60);if(document.activeElement!==$('durS'))$('durS').value=t.total%60}
 var PTK='';
-function paintT(){var t=state.timer,f=$('fab'),k=[t.run,t.st,t.fin,t.st||t.fin?mmss(t.rem):''].join();
-if(k!==PTK||!f.firstChild){PTK=k;f.classList.toggle('run',t.run);f.innerHTML=ic('timer')+(t.st||t.fin?'<span class="tn">'+mmss(t.rem)+'</span>':'<span class="fl">Descanso</span>')}
+function paintT(){var t=state.timer,f=$('fab'),k=[t.run,t.st,t.fin].join(),n;
+/* botón del descanso: AleFit dentro de un aro que se va vaciando y, al lado, lo que falta */
+if(k!==PTK||!f.firstChild){PTK=k;f.classList.toggle('run',t.run);f.classList.toggle('fin',t.fin);f.classList.toggle('pau',t.st&&!t.run&&!t.fin);
+f.innerHTML=t.st||t.fin?'<span class="fba" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="fb0" cx="24" cy="24" r="21.5"/><circle class="fb1" cx="24" cy="24" r="21.5" stroke-dasharray="135.1"/></svg><img src="alefit/arte/'+(t.fin?'d_listo':'d_descansa')+'.webp" alt="" width="58" height="100" decoding="async"></span><span class="fbt"><small>'+(t.fin?'¡Listo!':t.run?'Descanso':'En pausa')+'</small><b class="tn"></b></span>':ic('timer')+'<span class="fl">Descanso</span>'}
+if(t.st||t.fin){n=f.querySelector('b');if(n&&n.textContent!==mmss(t.rem))n.textContent=mmss(t.rem);n=f.querySelector('.fb1');if(n)n.style.strokeDashoffset=(135.1*(1-(t.total?t.rem/t.total:0))).toFixed(1)}
 if($('sheet').hidden)return;/* el cronómetro grande solo se dibuja cuando se ve */
 $('tTime').textContent=mmss(t.rem);$('tLab').textContent=t.fin?'Descanso terminado':(t.lab||'Descanso entre series');
 var pr=t.total?t.rem/t.total:0;$('dialFg').setAttribute('stroke-dashoffset',(628.3*(1-pr)).toFixed(1));$('dialMk').setAttribute('stroke-dashoffset',(697.4*(1-pr)).toFixed(1));$('dial').style.setProperty('--pr',pr.toFixed(4));$('dial').classList.toggle('done',t.fin);
 var p=t.st&&!t.run&&!t.fin&&t.rem<t.total;$('tMain').textContent=t.run?'Pausar':t.fin?'Repetir':p?'Reanudar':'Iniciar'}
-function tick(){var t=state&&state.timer;if(!t||!t.run)return;t.rem=Math.max(0,(t.end-Date.now())/1000);if(t.rem<=0){finT();return}paintT();if(window.MRFX&&MRFX.tick)MRFX.tick(t.rem,state.set.snd)}
-function runT(){var t=state.timer;if(t.rem<=0)t.rem=t.total;t.end=Date.now()+t.rem*1000;t.run=t.st=true;t.fin=false;save();paintT()}
-function pauseT(){var t=state.timer;t.rem=Math.max(0,(t.end-Date.now())/1000);t.run=false;save();paintT()}
-function resetT(){var t=state.timer;t.run=t.st=t.fin=false;t.rem=t.total;save();paintT()}
-function setDur(s,go){var t=state.timer;t.total=clamp(Math.round(s),5,5999);t.rem=t.total;t.run=t.st=t.fin=false;save();syncDur();paintT();if(go)runT()}
+function tick(){var t=state&&state.timer;if(!t||!t.run)return;t.rem=Math.max(0,(t.end-Date.now())/1000);if(t.rem<=0){finT(Date.now()-t.end);return}paintT();if(window.MRFX&&MRFX.tick)MRFX.tick(t.rem,state.set.snd)}
+function runT(){var t=state.timer;if(t.rem<=0)t.rem=t.total;t.end=Date.now()+t.rem*1000;t.run=t.st=true;t.fin=false;save();paintT();finCarga();natDesc()}
+function pauseT(){var t=state.timer;t.rem=Math.max(0,(t.end-Date.now())/1000);t.run=false;save();paintT();natDesc()}
+function resetT(){var t=state.timer;t.run=t.st=t.fin=false;t.rem=t.total;save();paintT();natDesc()}
+function setDur(s,go){var t=state.timer;t.total=clamp(Math.round(s),5,5999);t.rem=t.total;t.run=t.st=t.fin=false;save();syncDur();paintT();if(go)runT();else natDesc()}
 function adjT(d){var t=state.timer;if(!t.st&&!t.fin){setDur(t.total+d);return}var nt=Math.max(5,t.total+d),ap=nt-t.total;t.total=nt;
-if(t.run){t.end+=ap*1000;t.rem=Math.max(0,(t.end-Date.now())/1000);if(t.rem<=0){finT();return}}else t.rem=clamp(t.rem+ap,0,t.total);save();syncDur();paintT()}
-function finT(){var t=state.timer;t.run=false;t.fin=true;t.rem=0;save();paintT();$('flashSub').textContent=t.lab?'Siguiente serie de '+t.lab+'.':'A la siguiente serie.';$('flash').hidden=false;
-if(state.set.snd)beep();try{if(state.set.vib&&navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}
-try{if(state.set.ntf&&window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification('Descanso terminado',{body:t.lab||'A la siguiente serie',tag:'descanso'})}catch(e){}
-clearTimeout(fT);fT=setTimeout(function(){$('flash').hidden=true},12000)}
+if(t.run){t.end+=ap*1000;t.rem=Math.max(0,(t.end-Date.now())/1000);if(t.rem<=0){finT();return}}else t.rem=clamp(t.rem+ap,0,t.total);save();syncDur();paintT();natDesc()}
+/* tarde: cuántos ms hace que terminó. Si la app estaba en segundo plano y ya pasó un rato, sale AleFit pero sin sonar ni vibrar */
+function finT(tarde){var t=state.timer,hace=tarde>0?tarde:0,oc=document.hidden,v=!(hace>(NAT?2500:20000)||NAT&&oc);t.run=false;t.fin=true;t.rem=0;save();paintT();
+if(NAT){if(oc){natAv('termina');flashOn(t);return}natAv('cancela')}
+flashOn(t);if(!v)return;if(state.set.snd)finSuena();try{if(state.set.vib&&navigator.vibrate)navigator.vibrate([250,120,250,120,400])}catch(e){}
+try{if(!NAT&&state.set.ntf&&window.Notification&&Notification.permission==='granted'&&oc)new Notification('¡Se acabó el descanso!',{body:t.lab?'Te toca: '+t.lab:'A la siguiente serie',tag:'descanso',icon:'icono-192.png'})}catch(e){}}
+/* AleFit con el despertador encima de lo que haya en pantalla */
+var FQ=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
+function flashOn(t){var f=$('flash'),im=$('flashAf'),s='alefit/arte/reloj'+(FQ&&FQ.matches?'_f':'')+'.webp';$('flashSub').innerHTML=t.lab?'Te toca: <b>'+esc(t.lab)+'</b>':'A la siguiente serie';if(im.getAttribute('src')!==s)im.src=s;
+if(f.hidden){f.hidden=false;FQF=document.activeElement;$('flashYa').focus({preventScroll:true})}clearTimeout(fT);fT=setTimeout(flashOff,20000)}
+var FQF=null;
+function flashOff(){var f=$('flash');clearTimeout(fT);finCalla();if(f.hidden)return;f.hidden=true;if(FQF&&FQF.isConnected)FQF.focus({preventScroll:true});FQF=null}
+function flashMas(){flashOff();var t=state.timer;t.rem=30;t.total=Math.max(t.total,30);t.st=true;t.fin=false;runT();syncDur();toast('30 segundos más de descanso')}
 function startRest(ex){state.timer.lab=ex.name;setDur(ex.rest>0?ex.rest:state.timer.total,true)}
 function openSheet(){$('sheet').hidden=false;$('autoRest').checked=state.set.auto;syncDur();paintT();$('tMain').focus()}
 function durChange(){var s=(parseInt($('durM').value,10)||0)*60+(parseInt($('durS').value,10)||0);if(s<5){toast('El mínimo es 5 segundos');s=5}setDur(s)}
 $('durM').addEventListener('change',durChange);$('durS').addEventListener('change',durChange);
 $('autoRest').addEventListener('change',function(e){state.set.auto=e.target.checked;save()});
 $('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))$('sheet').hidden=true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('flash').hidden)$('flash').hidden=true;else if(!$('dlg').hidden)closeDlg();else $('sheet').hidden=true}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('flash').hidden)flashOff();else if(!$('dlg').hidden)closeDlg();else $('sheet').hidden=true}});
 setInterval(tick,250);
 
 function startSess(day){if(state.session)return;state.session={id:uid(),day:day,start:Date.now()};save()}
@@ -501,6 +517,7 @@ if(a==='lp-tras'){var ti=+b.dataset.i;lpTras(ti);lpPre();toast('Sigue: «'+LP.it
 if(a==='lp-shf'){state.mus.shf=!state.mus.shf;lpOrden();if(LP.a&&!LP.a.paused)lpPre();save();lpMode();lpCola();toast(state.mus.shf?'Aleatorio activado':'Aleatorio desactivado');return}
 if(a==='lp-rep'){state.mus.rep=(state.mus.rep+1)%3;if(LP.a&&!LP.a.paused)lpPre();save();lpMode();lpCola();toast(REPL[state.mus.rep]);return}
 if(a==='lp-son'){var le=$('lpE');le.hidden=!le.hidden;b.classList.toggle('on',!le.hidden);b.setAttribute('aria-expanded',!le.hidden);$('lpX').classList.toggle('son',!le.hidden);lpSndPinta();if(!le.hidden)requestAnimationFrame(function(){le.scrollIntoView({block:'nearest',behavior:rmo()?'auto':'smooth'})});return}
+if(a==='lp-gu0'){[0,1,2,3,4].forEach(function(i){guPon(i,0)});save();lpSndPinta();return}
 if(a==='lp-eq'||a==='lp-nv'){if(a==='lp-eq'){LP.dir=false;state.mus.eq=b.dataset.v}else state.mus.nv=!state.mus.nv;save();hap(8);var la=LP.a;if(la){if(lpSnd()!=='orig'&&la.getAttribute('src')&&lpMio(la.getAttribute('src'))&&lpMotor())lpLista(la,la.getAttribute('src'),function(){lpPerfil();lpNivel(la,300)});else{lpPerfil();lpNivel(la,300)}lpPreX();if(!la.paused){lpPre();lpMideCola()}}lpSndPinta();var fo=$('lpE').querySelector(a==='lp-nv'?'.lp-ev':'.lp-eo.on');if(fo)fo.focus({preventScroll:true});return}
 if(a==='lp-ls'){var w=$('lpW');w.hidden=!w.hidden;$('lpX').classList.toggle('lista',!w.hidden);b.classList.toggle('on',!w.hidden);b.setAttribute('aria-expanded',!w.hidden);if(!w.hidden)lpVe(LP.vt);return}
 if(a==='mu-app'){var k5=b.dataset.k;if(state.mus.app!==k5){state.mus.app=k5;save()}hap(8);return}
@@ -517,7 +534,7 @@ if(a==='mu-rmapp'){var i6=+b.dataset.i,cu=state.mus.app,j6;state.mus.apps.splice
 if(a==='t-open')return openSheet();if(a==='t-close'){$('sheet').hidden=true;return}
 if(a==='t-main'){audio();if(state.timer.run)pauseT();else runT();return}
 if(a==='t-reset')return resetT();if(a==='t-adj')return adjT(+b.dataset.d);if(a==='t-pre'){audio();setDur(+b.dataset.s,true);return}
-if(a==='flash-x'){$('flash').hidden=true;return}
+if(a==='flash-x'){flashOff();if(state.timer.fin)resetT();return}if(a==='flash-mas'){audio();flashMas();return}if(a==='wid-pon')return widPon();
 if(a==='dno')return closeDlg();if(a==='dok'){var fn=DLG;DNO=null;closeDlg();if(fn)fn();return}
 if(a==='go')return go(b.dataset.day);
 if(a==='cur-go'){var s=state.session,d=s?s.day:state.last?state.last.day:state.history.length?state.history[state.history.length-1].day:'pecho';go(d,curEx(d).id);return}
@@ -555,9 +572,10 @@ if(el.id==='muF'||el.id==='muD'){var fl=Array.prototype.slice.call(el.files||[])
 if(el.dataset&&(el.dataset.f==='rm'||el.dataset.f==='rz')){var cc=exOf(el);if(cc){var qq=el.closest('.rs').querySelectorAll('input');qq[0].value=Math.floor(cc.ex.rest/60);qq[1].value=pad(cc.ex.rest%60)}return}
 if(el.id==='pSel')paintP();
 if(el.id==='imp'&&el.files&&el.files[0]){if(el.files[0].size>8e6){el.value='';toast('El archivo es demasiado grande');return}var r=new FileReader();r.onload=function(){doImport(String(r.result))};r.onerror=function(){toast('No se pudo leer el archivo')};r.readAsText(el.files[0]);el.value=''}
+if(el.id==='encT'){if(el.checked)encPide(el);else{natAv('encima',{}).then(function(r){el.checked=!!(r&&r.ok);if(r&&r.ok)toast('Se quita en Ajustes del teléfono › Aplicaciones › Mi Rutina')})}return}
 if(el.dataset&&el.dataset.k){var k=el.dataset.k;state.set[k]=el.checked;
 if(k==='ntf'&&el.checked){if(!window.Notification){toast('Este navegador no permite notificaciones');state.set.ntf=el.checked=false}else Notification.requestPermission().then(function(p){if(p!=='granted'){state.set.ntf=el.checked=false;toast('Permiso de notificaciones denegado');save()}}).catch(function(){})}
-save()}});
+save();if(k==='av'||k==='snd'||k==='vib'){NDK='-';natDesc()}}});
 document.addEventListener('submit',function(e){var fid=e.target.id;if(fid==='syForm'){e.preventDefault();doSyOn();return}if(fid==='pwForm'){e.preventDefault();doPw();return}if(fid==='delForm'){e.preventDefault();doDel();return}if(fid==='ppForm'){e.preventDefault();ppSubmit();return}if(fid!=='addForm')return;e.preventDefault();var inp=$('newEx'),n=inp.value.trim();
 if(!n){toast('Escribe el nombre del ejercicio');inp.focus();return}
 var day=cur,ex=normEx({id:'c-'+uid(),name:n,rest:180,mu:ADDMU||'otro',sets:mkBlank(day==='mine'?mkRec().s:2)});var L=state.routine[day],pv=$('newPos')?$('newPos').value:'end',at=pv==='end'?L.length:clamp(parseInt(pv,10)||0,0,L.length);L.splice(at,0,ex);OPEN[ex.id]=true;PF=ex.id;var mL=ADDMU?mkLab(ADDMU):(muOf(ex)?mkLab(muOf(ex)):'');ADDMU='';save();route(true);toast('Ejercicio añadido en la posición '+(at+1)+(mL?' · '+mL:''))});
@@ -624,21 +642,34 @@ var LPIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='Mac
 function lpCtx(C){try{return new C({latencyHint:'playback'})}catch(e){return new C()}}
 function lpFade(){var a=LP.a;if(!a)return;a._pz=false;a.volume=0;lpFd(a,1,260)}
 /* ---------- sonido ----------
-   «Original» suena directo del archivo. Los demás pasan por un ecualizador suave con un limitador que impide que distorsione.
-   Cada filtro es [tipo, Hz, dB, Q]; el último número es el ajuste para que ninguno gane solo por sonar más fuerte. */
-var SND={real:['AleFit','Más cuerpo y más brillo',[['lowshelf',85,3.2],['peaking',320,-1.8,.9],['peaking',3200,1.2,.8],['highshelf',9000,2.6]],.2],
-bajo:['Más graves','Para sentir el golpe',[['lowshelf',95,6],['peaking',280,-2.4,.9],['highshelf',9000,1.6]],-.4],
-voz:['Más claridad','Voces nítidas',[['lowshelf',110,-1.2],['peaking',260,-2.2,.9],['peaking',2600,2.4,.8],['highshelf',8000,2.8]],1.2],
-orig:['Original','Tal cual el archivo',[],0]},SNDO=['real','bajo','voz','orig'];
+   «Original» suena directo del archivo. Los demás pasan por un ecualizador suave y por sonido.js, que añade brillo o cuerpo y evita que distorsione.
+   Cada filtro es [tipo, Hz, dB, Q]; después va el ajuste para que ninguno gane solo por sonar más fuerte y {aire, cuerpo} de sonido.js. */
+var SND={real:['AleFit','Más cuerpo y más brillo',[['lowshelf',85,3.2],['peaking',320,-1.8,.9],['peaking',3200,1.2,.8],['highshelf',9000,2.2]],.2,{aire:.3}],
+bajo:['Más graves','Para sentir el golpe',[['lowshelf',95,6],['peaking',280,-2.4,.9],['highshelf',9000,1.6]],-.4,{aire:.18}],
+voz:['Más claridad','Voces nítidas',[['lowshelf',110,-1.2],['peaking',260,-2.2,.9],['peaking',2600,2.4,.8],['highshelf',8000,2.4]],1.2,{aire:.34}],
+parl:['Parlante','Para el teléfono sin audífonos',[['peaking',240,1.6,.8],['peaking',900,-1.6,.8],['peaking',3400,1.8,.9],['highshelf',9500,2.6]],.4,{aire:.25,cuerpo:.9}],
+gusto:['A tu gusto','Mueve tú las bandas',null,0,{aire:.18}],
+orig:['Original','Tal cual el archivo',[],0]},SNDO=['real','bajo','voz','parl','gusto','orig'],
+GUB=[['lowshelf',70,'Graves'],['peaking',230,'Cuerpo',.8],['peaking',910,'Medios',.8],['peaking',3400,'Voces',.8],['highshelf',9500,'Brillo']];
+function sndF(k){return k==='gusto'?GUB.map(function(b,i){return[b[0],b[1],state.mus.gu[i],b[3]]}):(SND[k]||SND.orig)[2]}
+function sndG(k){if(k!=='gusto')return(SND[k]||SND.orig)[3];var g=state.mus.gu;return-Math.max(0,g[0]*.35+g[1]*.3+g[2]*.35+g[3]*.25+g[4]*.12)}
 function dB(x){return Math.pow(10,x/20)}
-/* limitador: compresor de Web Audio como tope; se le resta la ganancia que añade solo */
-function lpCadena(c,k){var S=SND[k]||SND.orig,en=c.createGain(),u=en,L,o;en.gain.value=dB(S[3]);S[2].forEach(function(f){var b=c.createBiquadFilter();b.type=f[0];b.frequency.value=f[1];b.gain.value=f[2];if(f[3])b.Q.value=f[3];u.connect(b);u=b});
-if(!S[2].length)return{en:en,sal:en};L=c.createDynamicsCompressor();L.threshold.value=-4;L.knee.value=0;L.ratio.value=20;L.attack.value=.002;L.release.value=.14;o=c.createGain();o.gain.value=dB(-2.28);u.connect(L);L.connect(o);return{en:en,sal:o}}
-function lpSnd(){return LPIOS||LP.dir?'orig':state.mus.eq}
+/* acabado: sonido.js; si el teléfono no lo admite, un compresor de Web Audio hace de tope (se le resta la ganancia que añade solo) */
+function lpCadena(c,k){var S=SND[k]||SND.orig,F=sndF(k),en=c.createGain(),u=en,L,o,bs=[];en.gain.value=dB(sndG(k));F.forEach(function(f){var b=c.createBiquadFilter();b.type=f[0];b.frequency.value=f[1];b.gain.value=f[2];if(f[3])b.Q.value=f[3];u.connect(b);bs.push(b);u=b});
+if(!F.length)return{en:en,sal:en};
+if(c._wk)try{L=new AudioWorkletNode(c,'mr-acabado',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],processorOptions:S[4]||{}});u.connect(L);return{en:en,sal:L,bs:bs,wk:L}}catch(e){}
+L=c.createDynamicsCompressor();L.threshold.value=-4;L.knee.value=0;L.ratio.value=20;L.attack.value=.002;L.release.value=.14;o=c.createGain();o.gain.value=dB(-2.28);u.connect(L);L.connect(o);return{en:en,sal:o,bs:bs}}
+/* carga sonido.js una vez por motor y, cuando está, rehace la cadena con un cruce que no se nota */
+function lpWk(c){if(!c.audioWorklet||c._wp)return c._wp||Promise.resolve();return c._wp=c.audioWorklet.addModule('sonido.js').then(function(){c._wk=true;if(c===LP.ctx)lpPerfil(true)},function(){})}
+/* en la app de Android se sabe por dónde suena: sin audífonos, el perfil AleFit pasa solo al ajuste de parlante */
+function lpAuto(){return NAT&&LP.sal==='altavoz'&&state.mus.eq==='real'}
+function lpSnd(){return LPIOS||LP.dir?'orig':lpAuto()?'parl':state.mus.eq}
+/* baja la música un momento para que se oiga el despertador */
+function lpBaja(seg){var a=LP.a;if(!a||a.paused||a._pz||a._fd)return;if(a._src&&LP.fin){var g=LP.fin.gain,t=LP.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.32,t,.06);g.setTargetAtTime(1,t+seg*.8,.35)}else{lpFd(a,.55*Math.sqrt(a._v||1),160);setTimeout(function(){if(LP.a===a&&!a.paused&&!a._pz)lpFd(a,1,700)},seg*800)}}
 /* monta (o cambia) el perfil con un cruce corto para que no chasquee */
-function lpPerfil(){var c=LP.ctx,k=lpSnd(),v=LP.cad,n,t;if(!c||(v&&v.k===k))return;n=lpCadena(c,k);n.k=k;n.f=c.createGain();n.sal.connect(n.f);n.f.connect(LP.fin);LP.bus.connect(n.en);t=c.currentTime;
-if(v){n.f.gain.setValueAtTime(0,t);n.f.gain.linearRampToValueAtTime(1,t+.09);v.f.gain.setValueAtTime(1,t);v.f.gain.linearRampToValueAtTime(0,t+.09);setTimeout(function(){try{LP.bus.disconnect(v.en);v.f.disconnect()}catch(e){}},260)}LP.cad=n}
-function lpMotor(){if(LPIOS||LP.dir)return null;var C=window.AudioContext||window.webkitAudioContext,c=LP.ctx;if(!C)return null;if(!c){try{c=LP.ctx=lpCtx(C);LP.bus=c.createGain();LP.fin=c.createGain();LP.fin.connect(c.destination);LP.an=c.createAnalyser();LP.an.fftSize=512;LP.an.smoothingTimeConstant=.74;LP.fin.connect(LP.an);LP.fq=new Uint8Array(LP.an.frequencyBinCount);lpPerfil();c.addEventListener('statechange',lpVigila)}catch(e){LP.dir=true;LP.ctx=null;return null}}
+function lpPerfil(otra){var c=LP.ctx,k=lpSnd(),v=LP.cad,n,t;if(!c||(v&&v.k===k&&!otra))return;n=lpCadena(c,k);n.k=k;n.f=c.createGain();n.sal.connect(n.f);n.f.connect(LP.fin);LP.bus.connect(n.en);t=c.currentTime;
+if(v){n.f.gain.setValueAtTime(0,t);n.f.gain.linearRampToValueAtTime(1,t+.09);v.f.gain.setValueAtTime(1,t);v.f.gain.linearRampToValueAtTime(0,t+.09);setTimeout(function(){try{LP.bus.disconnect(v.en);v.f.disconnect();if(v.wk){v.wk.port.postMessage('fin');v.wk.disconnect()}}catch(e){}},260)}LP.cad=n}
+function lpMotor(){if(LPIOS||LP.dir)return null;var C=window.AudioContext||window.webkitAudioContext,c=LP.ctx;if(!C)return null;if(!c){try{c=LP.ctx=lpCtx(C);LP.bus=c.createGain();LP.fin=c.createGain();LP.fin.connect(c.destination);LP.an=c.createAnalyser();LP.an.fftSize=512;LP.an.smoothingTimeConstant=.74;LP.fin.connect(LP.an);LP.fq=new Uint8Array(LP.an.frequencyBinCount);lpPerfil();lpWk(c);c.addEventListener('statechange',lpVigila)}catch(e){LP.dir=true;LP.ctx=null;return null}}
 if(c.state!=='running')c.resume().catch(function(){});return c}
 /* pasa un audio por el ecualizador. Solo archivos propios: los de otra web saldrían mudos */
 function lpMio(u){if(/^blob:/.test(u))return true;try{return new URL(u,location.href).origin===location.origin}catch(e){return false}}
@@ -675,7 +706,11 @@ if(!mp3||f.size<N*5)return todo();return[.22,.42,.62,.8].reduce(function(p,k){re
 /* mide la que suena y la que sigue cuando el teléfono está desocupado */
 function lpMideCola(){var a=LP.a,t=a&&a._k,go=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:3000})}:function(f){setTimeout(f,400)};if(!t||LPIOS)return;go(function(){lpMide(t).then(function(){if(LP.a===a&&a._k===t)lpNivel(a,1200);lpSndInfo();var k=lpSig(true),s=k<0?null:LP.items[LP.ord[k]];if(s&&s!==t)go(function(){lpMide(s).then(function(){if(LP.pre&&LP.pre._k===s)lpNivel(LP.pre)})})})})}
 /* ---------- panel «Sonido» ---------- */
-function lpSndH(){var k=lpSnd();return'<b class="lp-eh">Sonido</b>'+(LPIOS?'<p class="lp-en">En iPhone suena siempre el original, para que no se corte al bloquear la pantalla.</p>':'<div class="lp-es" role="group" aria-label="Perfil de sonido">'+SNDO.map(function(q){var on=k===q;return'<button type="button" class="lp-eo'+(on?' on':'')+'" data-a="lp-eq" data-v="'+q+'" aria-pressed="'+on+'"><b>'+SND[q][0]+'</b><small>'+SND[q][1]+'</small></button>'}).join('')+'</div><button type="button" class="lp-ev'+(state.mus.nv?' on':'')+'" data-a="lp-nv" aria-pressed="'+!!state.mus.nv+'"><span><b>Igualar el volumen</b><small>Todas las canciones suenan parejas</small></span><i aria-hidden="true"></i></button>')+'<p class="lp-en" id="lpEi"></p>'}
+function lpSndH(){var k=LPIOS||LP.dir?'orig':state.mus.eq;return'<b class="lp-eh">Sonido</b>'+(LPIOS?'<p class="lp-en">En iPhone suena siempre el original, para que no se corte al bloquear la pantalla.</p>':'<div class="lp-es" role="group" aria-label="Perfil de sonido">'+SNDO.map(function(q){var on=k===q;return'<button type="button" class="lp-eo'+(on?' on':'')+'" data-a="lp-eq" data-v="'+q+'" aria-pressed="'+on+'"><b>'+SND[q][0]+'</b><small>'+SND[q][1]+'</small></button>'}).join('')+'</div>'+(lpAuto()?'<p class="lp-en">Suena por el parlante del teléfono, así que AleFit refuerza el cuerpo. Con audífonos vuelve solo al ajuste normal.</p>':'')+(k==='gusto'?'<div class="lp-gu" role="group" aria-label="Bandas">'+GUB.map(function(b,i){var v=state.mus.gu[i];return'<label><b>'+b[2]+'</b><input type="range" min="-8" max="8" step="1" value="'+v+'" data-gu="'+i+'" aria-valuetext="'+guT(v)+'" style="--v:'+((v+8)/16*100)+'%"><i class="tn">'+guT(v)+'</i></label>'}).join('')+'<button type="button" class="b g" data-a="lp-gu0">Dejar todo en cero</button></div>':'')+'<button type="button" class="lp-ev'+(state.mus.nv?' on':'')+'" data-a="lp-nv" aria-pressed="'+!!state.mus.nv+'"><span><b>Igualar el volumen</b><small>Todas las canciones suenan parejas</small></span><i aria-hidden="true"></i></button>')+'<p class="lp-en" id="lpEi"></p>'}
+function guT(v){return(v>0?'+':v<0?'−':'')+Math.abs(v)+' dB'}
+/* mover una banda se oye al instante, sin rehacer la cadena */
+function guPon(i,v){state.mus.gu[i]=clamp(Math.round(v)||0,-8,8);var K=LP.cad;if(K&&K.k==='gusto'&&K.bs){var t=LP.ctx.currentTime;K.bs.forEach(function(b,q){b.gain.setTargetAtTime(state.mus.gu[q],t,.03)});K.en.gain.setTargetAtTime(dB(sndG('gusto')),t,.03)}}
+document.addEventListener('input',function(e){var q=e.target,v;if(!q.dataset||!q.dataset.gu||!state)return;v=+q.value;guPon(+q.dataset.gu,v);q.style.setProperty('--v',(v+8)/16*100+'%');q.setAttribute('aria-valuetext',guT(v));q.parentNode.querySelector('i').textContent=guT(v);save()});
 function lpSndPinta(){var e=$('lpE');if(e&&!e.hidden){e.innerHTML=lpSndH();lpSndInfo()}}
 /* qué calidad trae el archivo: es el techo de lo bien que puede sonar */
 function lpSndInfo(){var e=$('lpEi'),a=LP.a,t=a&&a._k,d=a&&a.duration,z,x,k;if(!e||!t)return;x=xOf((t.f&&t.f.name)||(t.h&&t.h.name)||'').toUpperCase();z=(t.f&&t.f.size)||t._sz||0;if(!z||!isFinite(d)||!d){e.textContent='';return}k=Math.round(z*8/d/1000);
@@ -788,6 +823,31 @@ function lbItems(ids){var by={};LIB.tr.forEach(function(t){by[t.id]=t});return i
 /* App de Android: lee directamente la biblioteca de música del teléfono (plugin nativo «Musica», solo lectura) */
 document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.lb-p'))t.remove()},true);
 var NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function natAv(m,o){var A=NAT&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Avisos;if(!A)return Promise.resolve(null);try{return A[m](o||{}).catch(function(){return null})}catch(e){return Promise.resolve(null)}}
+/* el teléfono lleva la misma cuenta por su lado: suena y muestra a AleFit aunque la pantalla esté apagada o estés en otra app */
+var NDK='';
+function natDesc(){if(!NAT||!state)return;var t=state.timer,k=t.run&&state.set.av?Math.round(t.end)+'|'+t.total:'';if(k===NDK)return;NDK=k;if(!k){natAv('cancela');return}
+function va(){if(NDK===k)natAv('descanso',{fin:Math.round(t.end),total:Math.round(t.total*1000),lab:t.lab||'',snd:!!state.set.snd,vib:!!state.set.vib})}
+va();var p='';try{p=localStorage.getItem('mr-avp');localStorage.setItem('mr-avp','1')}catch(e){}if(!p)natAv('permiso').then(function(r){if(r&&r.ok)va()})}
+/* datos del widget: lo que toca de la semana pasada a dentro de un mes, los días entrenados y la racha */
+var NWD='',NWT=0;
+function natWid(){if(!NAT||!state||!ACC)return;clearTimeout(NWT);NWT=setTimeout(function(){var o=days(),P=SEM[semN()][0],m=mon(new Date()),pl={},he=[],i,d,k,q,j;for(i=-7;i<35;i++){d=addD(m,i);k=dk(d);q=P[P.length>1?semAB(d):0][(d.getDay()+6)%7];pl[k]={k:q,n:SEMN[q],c:RT[q][1]};if(o[k]&&o[k].ok)he.push(k)}
+j=JSON.stringify({plan:pl,hechos:he,racha:streak(o).cur});if(j===NWD)return;NWD=j;natAv('widget',{datos:j})},400)}
+function widH(){return'<section class="c pn2 wid"><div class="widv" aria-hidden="true"><img src="alefit/arte/d_listo.webp" alt="" width="184" height="300" loading="lazy" decoding="async"><div><small>Hoy te toca</small><b>Espalda</b><i></i></div></div><b class="stt">AleFit en tu pantalla de inicio</b><p class="mut">El widget te dice qué toca hoy, cómo va tu semana y tu racha. Mientras descansas, muestra la cuenta atrás.</p><button type="button" class="b w" data-a="wid-pon">'+ic('plus')+'Poner el widget</button></section>'}
+function widPon(){natWid();natAv('ponWidget').then(function(r){if(!r||!r.ok)ask('<h2>Ponlo desde tu inicio</h2><p class="mut">Tu pantalla de inicio no deja añadirlo desde aquí. Mantén pulsado un espacio vacío, toca «Widgets», busca «Mi Rutina» y arrastra «Hoy te toca».</p>','Entendido',closeDlg,'Cerrar')})}
+/* AleFit a pantalla completa encima de otras apps: lo decide la persona en los ajustes del teléfono */
+function encPide(el){natAv('encima',{}).then(function(r){if(!r||r.ok){encPinta();return}el.checked=false;ask('<h2>AleFit encima de otras apps</h2><p class="mut">Se abre un ajuste del teléfono: activa «Mi Rutina» y vuelve. Así, cuando termine el descanso, AleFit sale en grande aunque estés en otra app.</p>','Abrir el ajuste',function(){closeDlg();natAv('encima',{pide:true})},'Ahora no')})}
+function encPinta(){var e=$('encT');if(e)natAv('encima',{}).then(function(r){e.checked=!!(r&&r.ok)})}
+/* al volver del widget, de la notificación o de la pantalla del despertador */
+function natIr(ir){if(!ir)return;if(!state||!ACC){NIR=ir;return}if(ir==='serie'){NDK='';resetT();flashOff();$('sheet').hidden=true}else if(ir==='descanso')openSheet();else go(ir)}
+var NIR='';
+function natEmpieza(){if(!NAT)return;natWid();natDesc();natAv('destino').then(function(r){natIr((r&&r.ir)||NIR);NIR=''});if(natEmpieza.ya)return;natEmpieza.ya=1;
+var A=window.Capacitor.Plugins&&window.Capacitor.Plugins.Avisos;if(!A||!A.addListener)return;
+A.addListener('ir',function(r){natAv('destino');natIr(r.ir)});
+A.addListener('descanso',function(r){if(!state)return;var t=state.timer;flashOff();if(!r.fin){NDK='';resetT();return}t.end=r.fin;t.total=Math.max(5,Math.round(r.total/1000));t.rem=Math.max(0,(t.end-Date.now())/1000);t.run=t.st=true;t.fin=false;NDK=Math.round(t.end)+'|'+t.total;save();syncDur();paintT()});
+function sal(r){if(!r||!r.tipo||r.tipo===LP.sal)return;LP.sal=r.tipo;if(LP.ctx){lpPerfil();if(LP.a)lpNivel(LP.a,300)}lpSndPinta()}
+A.addListener('salida',sal);natAv('salidaAudio').then(sal);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){encPinta();natWid()}})}
 function natU(u){try{return window.Capacitor.convertFileSrc(u)}catch(e){return u}}
 async function natScan(){var M=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Musica,r,L;if(!M)return;
 muSt(true,'Buscando tu música…','Estoy revisando todas las canciones guardadas en tu teléfono.');muBusy(true,'Analizando tu música…');
@@ -942,7 +1002,7 @@ SEM={5:[[['espalda','pierna','pecho','descanso','pierna','espalda','descanso'],[
 SEMI={pecho:['pecho'],pierna:['pierna'],espalda:['espalda'],pe:['pecho','espalda'],full:['pecho','espalda','pierna']},SEMN={pecho:'Pecho',pierna:'Pierna',espalda:'Espalda',pe:'Pecho y espalda',full:'Todo el cuerpo',descanso:'Libre'};
 function semN(){return state.x.sem||clamp(state.x.goal,3,5)}
 /* en 5 días, A y B se alternan cada lunes */
-function semAB(){return Math.abs(Math.round((mon(new Date())-mon(new Date(2024,0,1)))/6048e5))%2}
+function semAB(d){return Math.abs(Math.round((mon(d||new Date())-mon(new Date(2024,0,1)))/6048e5))%2}
 function semW(w,cap,now){var h=(new Date().getDay()+6)%7;return'<div class="semw'+(now?' now':'')+'">'+cap+'<ol class="semg">'+w.map(function(k,i){var X=RT[k],t=now&&i===h;return'<li class="semd'+(k==='descanso'?' z':'')+(t?' hoy':'')+'" style="--k:'+X[1]+'"'+(t?' aria-current="date"':'')+' aria-label="'+SEMD[i]+': '+(k==='descanso'?'descanso':SEMN[k])+'"><span>'+DL[i]+'</span><em class="n'+(SEMI[k]||[0]).length+'">'+(SEMI[k]?SEMI[k].map(function(m){return'<img src="alefit/nav/'+m+'.webp" alt="" width="30" height="30" decoding="async">'}).join(''):'<img src="alefit/emoji/dormido.webp" alt="" width="26" height="26" decoding="async">')+'</em><b>'+SEMN[k]+'</b></li>'}).join('')+'</ol></div>'}
 /* w: crear, cal (las dos semanas a la vez) o el día de la rutina recomendada */
 function semH(w){var n=semN(),P=SEM[n],ab=P[0].length>1,c=ab?semAB():0,v=ab?(c+SEMV)%2:0,h=(new Date().getDay()+6)%7,k=P[0][c][h],d=own(BASE,k)?k:'',tx,bt='';
@@ -1179,7 +1239,7 @@ var lastT=0;['pointerdown','keydown'].forEach(function(ev){document.addEventList
 setInterval(function(){if(ACC&&state&&!document.hidden&&!sess())lockNow()},30000);
 document.addEventListener('change',function(e){if(e.target.id==='al'){try{localStorage.setItem('mr-al',e.target.value)}catch(_){}touch();toast('Bloqueo automático actualizado')}});
 function enter(a){ACC=a;UID=a.id;SY=null;document.body.classList.remove('au');$('auth').hidden=true;
-loadSY().then(readStore).then(function(r){state=norm(r.v);if(r.legacy)save();start()}).catch(function(){state=norm(null);start();setInd('error');toast('No se pudo leer el almacenamiento. Los cambios de esta sesión podrían no conservarse.')})}
+loadSY().then(readStore).then(function(r){state=norm(r.v);if(r.legacy)save();start();natEmpieza()}).catch(function(){state=norm(null);start();setInd('error');toast('No se pudo leer el almacenamiento. Los cambios de esta sesión podrían no conservarse.')})}
 function boot(){var p=window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&window.isSecureContext?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){return false}):Promise.resolve(false);
 Promise.all([loadAccts(),p]).then(function(r){ACCTS=r[0];FPOK=false;var id=sess(),a=ACCTS.find(function(x){return x.id===id});if(a){if(FPOK&&!(a.cred&&a.pk)&&!fpSkipped()){AUP=a;authV('fp')}else enter(a)}else authV(ACCTS.length?'in':'up')})}
 /* ===== Cuerpo: mapa muscular y miniaturas ===== */
